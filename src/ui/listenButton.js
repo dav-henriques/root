@@ -201,14 +201,6 @@ export class ListenButton {
       ctx.lineWidth = width * dpr;
       ctx.stroke();
     };
-    // Soft glow disc scaled by level
-    const g = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R + amp * 1.3);
-    g.addColorStop(0, `rgba(255, 45, 58, ${0.2 * this.level})`);
-    g.addColorStop(1, 'rgba(255, 45, 58, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R + amp * 1.3, 0, Math.PI * 2);
-    ctx.fill();
     if (!reduced) {
       draw(0.55, 0.22, 1, t * 0.35);
       draw(0.85, 0.35, 1.2, -t * 0.2);

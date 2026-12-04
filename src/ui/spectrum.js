@@ -113,9 +113,7 @@ export class SpectrumView {
         g.fillStyle = 'rgba(255,255,255,0.03)';
         g.fillRect(0, top + ph * gy, w, 1 * dpr);
       }
-      this.fillGrad = ctx.createLinearGradient(0, top, 0, top + ph);
-      this.fillGrad.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
-      this.fillGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+      this.fillGrad = 'rgba(255, 255, 255, 0.12)';
     }
     ctx.drawImage(this.grid, 0, 0);
     // Curve

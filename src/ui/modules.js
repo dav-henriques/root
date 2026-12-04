@@ -11,6 +11,8 @@ export class ModuleManager {
     const io = typeof IntersectionObserver !== 'undefined'
       ? new IntersectionObserver((entries) => {
           for (const e of entries) e.isIntersecting ? this.onScreen.add(e.target.dataset.module) : this.onScreen.delete(e.target.dataset.module);
+          // A canvas scrolled into view after the session must be drawn once.
+          if (entries.some((e) => e.isIntersecting)) this.onLayout?.();
         })
       : null;
     for (const el of $$('.module')) {
