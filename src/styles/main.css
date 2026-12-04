@@ -93,23 +93,53 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
 .hero { padding-top: 8px; }
-.hero-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.brand { min-width: 0; }
-.wordmark { margin: 0; font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: 0.1em; line-height: 1; }
-.wm { display: flex; overflow: hidden; padding: 3px 0; }
-.wm span { display: inline-block; }
-.brand-sub { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: var(--label-2); letter-spacing: 0; }
-.top-actions { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
-.pill {
-  height: 34px; padding: 0 9px 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 7px;
-  font-size: 13.5px; font-weight: 600; color: var(--label); white-space: nowrap;
-  background: var(--fill); transition: transform 0.25s var(--spring), background 0.2s;
+.hero-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* Mini version of the app icon: graphite tile with the record button */
+.brand-mark {
+  position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(180deg, #2c2c2e, #1c1c1e);
+  box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.18), 0 4px 14px rgba(0,0,0,0.5);
+  display: grid; place-items: center;
 }
-.pill:active { transform: scale(0.94); background: rgba(120,120,128,0.36); }
-.pill-chev { color: var(--label-3); display: grid; }
-.pill-chev svg.lucide { width: 13px; height: 13px; stroke-width: 2.4; }
-.chip-led { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 8px rgba(255,159,10,0.6); }
-.pill.general .chip-led { background: #0a84ff; box-shadow: 0 0 8px rgba(10,132,255,0.6); }
+.brand-mark::before { content: ''; position: absolute; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.9); }
+.brand-mark i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(110% 110% at 50% 20%, #ff4e59, var(--red) 55%, #d70a22); box-shadow: 0 0 10px rgba(255,45,58,0.45); transition: border-radius 0.4s var(--out), transform 0.4s var(--out); }
+.brand-mark.live i { border-radius: 4px; transform: scale(0.62); animation: markpulse 1.3s ease-in-out infinite; }
+@keyframes markpulse { 50% { box-shadow: 0 0 16px rgba(255,45,58,0.9); } }
+.brand-text { min-width: 0; }
+.wordmark { margin: 0; font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: 0.16em; line-height: 1; }
+.wm { display: flex; overflow: hidden; padding: 2px 0; }
+.wm span { display: inline-block; }
+.brand-sub { margin: 5px 0 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--label-2); letter-spacing: -0.01em; white-space: nowrap; }
+.chip-led { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 6px rgba(255,159,10,0.6); transition: background 0.3s, box-shadow 0.3s; }
+.chip-led.general { background: #0a84ff; box-shadow: 0 0 6px rgba(10,132,255,0.6); }
+
+/* iOS-style pull-down menu */
+.menu-anchor { position: relative; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: 264px; padding: 6px 0;
+  border-radius: 16px; transform-origin: top right;
+  background: rgba(37, 37, 40, 0.78);
+  -webkit-backdrop-filter: saturate(1.8) blur(40px); backdrop-filter: saturate(1.8) blur(40px);
+  box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.14), 0 0 0 0.5px rgba(255,255,255,0.06), 0 20px 50px rgba(0,0,0,0.6);
+}
+.menu-label { padding: 6px 16px 4px 42px; font-size: 12px; font-weight: 500; color: var(--label-3); }
+.menu-item {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 12px; text-align: left;
+  font-size: 16px; font-weight: 450; color: var(--label); transition: background 0.15s;
+}
+.menu-item:active, .menu-item:hover { background: rgba(255,255,255,0.08); }
+.mi-check { width: 22px; flex: 0 0 auto; display: grid; place-items: center; opacity: 0; }
+.mi-check svg.lucide { width: 16px; height: 16px; stroke-width: 2.6; }
+.menu-item.checked .mi-check { opacity: 1; }
+.mi-text { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.mi-text small { font-size: 12.5px; color: var(--label-2); font-weight: 400; }
+.mi-icon { color: var(--label); opacity: 0.9; }
+.mi-icon svg.lucide { width: 18px; height: 18px; }
+.menu-item.destructive { color: var(--red); }
+.menu-item.destructive .mi-icon { color: var(--red); }
+.menu-sep { height: 7px; margin: 5px 0; background: rgba(0,0,0,0.28); }
+
 .round-btn {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--label);
   background: var(--fill); transition: transform 0.25s var(--spring), background 0.2s;
@@ -135,7 +165,7 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
 .mic-title { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mic-sub { font-size: 13px; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .q-pill {
-  flex: 0 0 auto; height: 26px; padding: 0 11px; border-radius: 999px; display: flex; align-items: center; line-height: 1;
+  flex: 0 0 auto; height: 26px; padding: 0 11px; border-radius: 999px; display: block; line-height: 26px;
   font-size: 12.5px; font-weight: 650; color: var(--label-2); background: var(--fill-2); transition: background 0.3s, color 0.3s;
 }
 .q-pill.good { color: var(--green); background: rgba(48,209,88,0.15); }

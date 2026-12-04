@@ -64,6 +64,7 @@ engine.on('state', ({ state, reason, message, settings }) => {
   listen.setState(state);
   listening = state === 'listening';
   $('#brandLed').classList.toggle('on', listening || state === 'requesting' || state === 'starting');
+  $('.brand-mark').classList.toggle('live', listening);
   $('#navDot').classList.toggle('on', listening);
   if (state === 'listening') {
     hideBanner();
@@ -195,36 +196,72 @@ $$('button', modeSeg).forEach((b) =>
   }),
 );
 
-const profileBtn = $('#profileBtn');
+// ── Header menu (profile, sessions, clear) ───────────────────────────────
+const menu = $('#menu');
+const menuBtn = $('#menuBtn');
+function openMenu() {
+  if (!menu.hidden) return closeMenu();
+  haptic('light');
+  menu.hidden = false;
+  menuBtn.setAttribute('aria-expanded', 'true');
+  gsap.killTweensOf(menu);
+  gsap.fromTo(menu, { opacity: 0, scale: 0.6, filter: 'blur(8px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: d(0.38), ease: 'expo.out', clearProps: 'filter' });
+  gsap.fromTo(menu.children, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: d(0.3), stagger: 0.02, ease: 'power2.out', delay: 0.04 });
+}
+function closeMenu() {
+  if (menu.hidden) return;
+  menuBtn.setAttribute('aria-expanded', 'false');
+  gsap.to(menu, { opacity: 0, scale: 0.85, duration: d(0.16), ease: 'power2.in', onComplete: () => (menu.hidden = true) });
+}
+menuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  openMenu();
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) closeMenu();
+});
+document.addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu());
+
 function setProfile(p, announce) {
   prefs.profile = p;
   persist();
-  profileBtn.classList.toggle('general', p === 'general');
-  const text = profileBtn.querySelector('.chip-text');
+  $$('.menu-item[data-profile]').forEach((b) => {
+    const on = b.dataset.profile === p;
+    b.classList.toggle('checked', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  $('#profileDot').classList.toggle('general', p === 'general');
+  const text = $('#profileLabel');
   const label = p === 'mpc' ? 'MPC Speaker' : 'General';
-  if (announce) {
+  if (announce && text.textContent !== label) {
     gsap.to(text, {
-      opacity: 0, y: -6, duration: d(0.12), ease: 'power2.in',
+      opacity: 0, y: -5, duration: d(0.12), ease: 'power2.in',
       onComplete: () => {
         text.textContent = label;
-        gsap.fromTo(text, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: d(0.4), ease: 'back.out(2)' });
+        gsap.fromTo(text, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: d(0.35), ease: 'expo.out' });
       },
     });
-    toast(p === 'mpc' ? 'MPC Speaker profile — tuned for the built-in speaker' : 'General profile — any source');
+    toast(p === 'mpc' ? 'MPC Speaker profile' : 'General profile');
   } else text.textContent = label;
   engine.setProfile(p);
 }
-profileBtn.addEventListener('click', () => {
-  haptic('light');
-  setProfile(prefs.profile === 'mpc' ? 'general' : 'mpc', true);
+$$('.menu-item[data-profile]').forEach((b) =>
+  b.addEventListener('click', () => {
+    haptic('light');
+    setProfile(b.dataset.profile, true);
+    setTimeout(closeMenu, 120);
+  }),
+);
+$('#menuSessions').addEventListener('click', () => {
+  closeMenu();
+  sheet.open();
 });
 
 // ── Misc controls ─────────────────────────────────────────────────────────
 $('#clearBtn').addEventListener('click', () => {
+  closeMenu();
   if (listening) return toast('Stop listening to clear results');
   haptic('light');
-  const icon = $('#clearBtn svg');
-  gsap.fromTo(icon, { rotation: 0 }, { rotation: -360, duration: d(0.7), ease: 'expo.out' });
   clearResultsView();
   toast('Results cleared');
 });
@@ -320,7 +357,8 @@ function intro() {
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.from('.wm span', { yPercent: 115, duration: 0.95, stagger: 0.07 }, 0.05)
     .from('.brand-sub', { opacity: 0, y: 8, filter: 'blur(6px)', duration: 0.8, clearProps: 'filter' }, 0.3)
-    .fromTo('.top-actions > *', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.8, stagger: 0.07, ease: 'elastic.out(1, 0.6)', clearProps: 'transform,opacity' }, 0.2)
+    .fromTo('#menuBtn', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)', clearProps: 'transform,opacity' }, 0.25)
+    .fromTo('.brand-mark', { opacity: 0, scale: 0.5, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.9, ease: 'back.out(1.8)', clearProps: 'transform,opacity' }, 0.05)
     .from('.mic-card', { opacity: 0, y: 16, scale: 0.97, filter: 'blur(8px)', duration: 0.9, clearProps: 'filter,transform' }, 0.3)
     .fromTo('#brandLed', { scale: 0 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1.3, 0.45)', clearProps: 'transform' }, 0.5)
     .from('#modeSeg', { opacity: 0, y: 12, scale: 0.97, filter: 'blur(8px)', duration: 0.8, clearProps: 'filter' }, 0.36)

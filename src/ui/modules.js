@@ -60,7 +60,7 @@ export class ModuleManager {
       gsap.fromTo(body, { height: h }, { height: 0, duration: 0.5, ease: 'expo.inOut' });
       gsap.to(inner, { opacity: 0, y: -10, scale: 0.985, filter: 'blur(4px)', duration: 0.28, ease: 'power2.in' });
       gsap.to(summary, { opacity: 1, y: 0, duration: 0.5, delay: 0.18, ease: 'expo.out' });
-      gsap.to(chevron, { rotation: -90, duration: 0.6, ease: 'elastic.out(1, 0.55)' });
+      gsap.to(chevron, { rotation: -90, duration: 0.4, ease: 'power3.out' });
     } else {
       el.classList.remove('collapsed');
       gsap.set(body, { height: 'auto' });
@@ -68,7 +68,7 @@ export class ModuleManager {
       gsap.fromTo(body, { height: 0 }, { height: h, duration: 0.62, ease: 'expo.out', onComplete: () => gsap.set(body, { height: 'auto' }) });
       gsap.fromTo(inner, { opacity: 0, y: -14, scale: 0.985, filter: 'blur(6px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.6, delay: 0.06, ease: 'expo.out', clearProps: 'filter,transform' });
       gsap.to(summary, { opacity: 0, y: 4, duration: 0.18, ease: 'power2.in' });
-      gsap.to(chevron, { rotation: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' });
+      gsap.to(chevron, { rotation: 0, duration: 0.4, ease: 'power3.out' });
     }
   }
 

@@ -14,8 +14,8 @@
     <link rel="icon" type="image/png" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <title>ROOT</title>
-    <script type="module" crossorigin src="./assets/index-tegZ3cG4.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-tBIi6eNM.css">
+    <script type="module" crossorigin src="./assets/index-BgiWr1R3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DwAEgzCj.css">
   </head>
   <body>
     <!-- Compact navigation bar (appears when the large title scrolls away, like iOS) -->
@@ -28,14 +28,22 @@
       <header class="hero" id="hero">
         <div class="hero-row">
           <div class="brand">
-            <h1 class="wordmark" aria-label="ROOT"><span class="wm"><span>R</span><span>O</span><span>O</span><span>T</span></span></h1>
-            <p class="brand-sub">Sampler companion</p>
+            <span class="brand-mark" aria-hidden="true"><i></i></span>
+            <div class="brand-text">
+              <h1 class="wordmark" aria-label="ROOT"><span class="wm"><span>R</span><span>O</span><span>O</span><span>T</span></span></h1>
+              <p class="brand-sub"><span class="chip-led" id="profileDot"></span><span id="profileLabel">MPC Speaker</span></p>
+            </div>
           </div>
-          <div class="top-actions">
-            <button class="pill" id="profileBtn" aria-label="Capture profile — tap to switch">
-              <span class="chip-led"></span><span class="chip-text">MPC Speaker</span><span class="pill-chev" data-icon="ChevronsUpDown"></span>
-            </button>
-            <button class="round-btn" id="clearBtn" aria-label="Clear results" data-icon="RotateCcw"></button>
+          <div class="menu-anchor">
+            <button class="round-btn" id="menuBtn" aria-label="Options" aria-haspopup="menu" aria-expanded="false" data-icon="Ellipsis"></button>
+            <div class="menu" id="menu" role="menu" hidden>
+              <div class="menu-label">Capture profile</div>
+              <button class="menu-item" role="menuitemradio" data-profile="mpc"><span class="mi-check" data-icon="Check"></span><span class="mi-text">MPC Speaker<small>Built-in 3 W speaker</small></span><span class="mi-icon" data-icon="Speaker"></span></button>
+              <button class="menu-item" role="menuitemradio" data-profile="general"><span class="mi-check" data-icon="Check"></span><span class="mi-text">General<small>Any instrument or source</small></span><span class="mi-icon" data-icon="AudioLines"></span></button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" role="menuitem" id="menuSessions"><span class="mi-check"></span><span class="mi-text">Saved sessions</span><span class="mi-icon" data-icon="Library"></span></button>
+              <button class="menu-item destructive" role="menuitem" id="clearBtn"><span class="mi-check"></span><span class="mi-text">Clear results</span><span class="mi-icon" data-icon="RotateCcw"></span></button>
+            </div>
           </div>
         </div>
 

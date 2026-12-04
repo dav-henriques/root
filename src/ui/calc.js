@@ -143,7 +143,7 @@ export function moveThumb(seg, btn, animate) {
   if (!btn || !thumb) return;
   const x = btn.offsetLeft - (parseFloat(getComputedStyle(thumb).left) || 0);
   const w = btn.offsetWidth;
-  if (animate) gsap.to(thumb, { x, width: w, duration: d(0.55), ease: 'elastic.out(1, 0.75)' });
+  if (animate) gsap.to(thumb, { x, width: w, duration: d(0.36), ease: 'power3.out', overwrite: true });
   else gsap.set(thumb, { x, width: w });
 }
 
