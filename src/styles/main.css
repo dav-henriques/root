@@ -87,8 +87,8 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
   -webkit-backdrop-filter: saturate(1.8) blur(24px); backdrop-filter: saturate(1.8) blur(24px);
   border-bottom: 0.5px solid var(--sep);
 }
-.nav-title { position: relative; display: flex; align-items: baseline; gap: 3px; font-family: 'Manrope Variable', var(--display); font-weight: 800; font-size: 19px; letter-spacing: -0.04em; }
-.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); transition: background 0.3s, box-shadow 0.3s; }
+.nav-title { position: relative; display: flex; align-items: baseline; gap: 3px; font-family: 'Unbounded Variable', var(--display); font-weight: 700; font-size: 17px; letter-spacing: -0.04em; }
+.nav-dot { align-self: center; width: 6px; height: 6px; border-radius: 50%; background: transparent; transition: background 0.3s, box-shadow 0.3s; }
 .nav-dot.on { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
@@ -97,16 +97,17 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
 .brand { display: flex; flex-direction: column; min-width: 0; }
 .wordmark {
   margin: 0; display: flex; align-items: baseline; line-height: 1;
-  font-family: 'Manrope Variable', var(--display); font-weight: 800; font-size: 38px; letter-spacing: -0.045em;
+  font-family: 'Unbounded Variable', var(--display); font-weight: 700; font-size: 34px; letter-spacing: -0.04em;
 }
 .wm { display: flex; overflow: hidden; padding: 2px 0 4px; }
 .wm span { display: inline-block; }
-/* The "record" dot: idle = soft red, listening = pulsing */
+/* Live dot: hidden when idle, pops in and pulses while listening */
 .wm-dot {
-  width: 10px; height: 10px; margin-left: 4px; border-radius: 50%; flex: 0 0 auto;
-  background: var(--red); box-shadow: 0 0 10px rgba(255,45,58,0.55);
+  width: 9px; height: 9px; margin-left: 5px; border-radius: 50%; flex: 0 0 auto; align-self: center;
+  background: var(--red); box-shadow: 0 0 10px rgba(255,45,58,0.6);
+  transform: scale(0); opacity: 0; transition: transform 0.35s var(--out), opacity 0.25s;
 }
-.wm-dot.live { animation: dotpulse 1.2s ease-in-out infinite; }
+.wm-dot.live { opacity: 1; transform: scale(1); animation: dotpulse 1.2s ease-in-out 0.35s infinite; }
 @keyframes dotpulse { 50% { transform: scale(1.35); box-shadow: 0 0 18px rgba(255,45,58,0.95); } }
 .brand-sub { margin: 4px 0 0 1px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--label-2); letter-spacing: -0.01em; white-space: nowrap; }
 .chip-led { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 6px rgba(255,159,10,0.6); transition: background 0.3s, box-shadow 0.3s; }

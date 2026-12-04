@@ -1,5 +1,5 @@
 import '@fontsource-variable/inter';
-import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/unbounded/wght.css';
 import './styles/main.css';
 import { AudioEngine } from './audio/engine.js';
 import { gsap, d, reduced, pressable } from './ui/motion.js';
@@ -359,7 +359,6 @@ function intro() {
   tl.from('.wm span', { yPercent: 115, duration: 0.95, stagger: 0.07 }, 0.05)
     .from('.brand-sub', { opacity: 0, y: 8, filter: 'blur(6px)', duration: 0.8, clearProps: 'filter' }, 0.3)
     .fromTo('#menuBtn', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)', clearProps: 'transform,opacity' }, 0.25)
-    .fromTo('#wmDot', { scale: 0 }, { scale: 1, duration: 0.7, ease: 'back.out(3)', clearProps: 'transform' }, 0.45)
     .from('.mic-card', { opacity: 0, y: 16, scale: 0.97, filter: 'blur(8px)', duration: 0.9, clearProps: 'filter,transform' }, 0.3)
     .fromTo('#brandLed', { scale: 0 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1.3, 0.45)', clearProps: 'transform' }, 0.5)
     .from('#modeSeg', { opacity: 0, y: 12, scale: 0.97, filter: 'blur(8px)', duration: 0.8, clearProps: 'filter' }, 0.36)
