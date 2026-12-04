@@ -77,20 +77,59 @@ export class ModuleManager {
     if (m && m.summary.textContent !== text) m.summary.textContent = text;
   }
 
-  /** Show only modules relevant to the mode; others leave with a Flip transition. */
+  /**
+   * Mode change choreography (interruptible):
+   *   1. modules that leave fade/scale out in place,
+   *   2. layout switches; modules that stay glide to their new position (Flip, no absolute
+   *      positioning, so nothing overlaps),
+   *   3. modules that arrive rise in with a stagger.
+   */
   setMode(mode, animate = true) {
-    const els = [...this.modules.values()].map((m) => m.el);
-    const state = animate && !reduced ? Flip.getState([...els, document.querySelector('.foot')]) : null;
-    for (const m of this.modules.values()) m.el.hidden = !m.modes.includes(mode);
-    if (!state) return;
-    Flip.from(state, {
-      duration: 0.6,
-      ease: 'expo.out',
-      absolute: true,
-      nested: true,
-      onEnter: (entering) =>
-        gsap.fromTo(entering, { opacity: 0, y: 24, scale: 0.98, filter: 'blur(8px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.6, ease: 'expo.out', stagger: 0.05, clearProps: 'filter,transform' }),
-      onLeave: (leaving) => gsap.to(leaving, { opacity: 0, scale: 0.97, filter: 'blur(6px)', duration: d(0.3), ease: 'power2.in' }),
+    const all = [...this.modules.values()];
+    const els = all.map((m) => m.el);
+    const foot = document.querySelector('.foot');
+    // Interrupt a running switch: snap everything to a clean, consistent state first.
+    if (this.modeTl) {
+      this.modeTl.kill();
+      this.modeTl = null;
+      this.flip?.kill();
+      gsap.killTweensOf([...els, foot]);
+      gsap.set([...els, foot], { clearProps: 'opacity,transform,filter,visibility' });
+      if (this.appliedMode) for (const m of all) m.el.hidden = !m.modes.includes(this.appliedMode);
+    }
+    const target = all.filter((m) => m.modes.includes(mode)).map((m) => m.el);
+    const leaving = all.filter((m) => !m.el.hidden && !m.modes.includes(mode)).map((m) => m.el);
+    const entering = target.filter((el) => el.hidden);
+    const staying = target.filter((el) => !el.hidden);
+    this.appliedMode = mode;
+
+    if (!animate || reduced || (!leaving.length && !entering.length)) {
+      for (const m of all) m.el.hidden = !m.modes.includes(mode);
+      return;
+    }
+
+    const tl = gsap.timeline({ onComplete: () => (this.modeTl = null) });
+    this.modeTl = tl;
+    if (leaving.length) {
+      tl.to(leaving, { opacity: 0, scale: 0.965, y: -6, filter: 'blur(6px)', duration: 0.2, ease: 'power2.in', stagger: 0.025 });
+    }
+    tl.add(() => {
+      const state = Flip.getState([...staying, foot]);
+      for (const el of leaving) {
+        el.hidden = true;
+        gsap.set(el, { clearProps: 'opacity,transform,filter' });
+      }
+      for (const el of entering) el.hidden = false;
+      gsap.set(entering, { opacity: 0 });
+      this.flip = Flip.from(state, { duration: 0.6, ease: 'expo.out', simple: true });
+      tl.add(
+        gsap.fromTo(
+          entering,
+          { opacity: 0, y: 26, scale: 0.97, filter: 'blur(8px)' },
+          { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.6, ease: 'expo.out', stagger: 0.06, clearProps: 'opacity,transform,filter' },
+        ),
+      );
+      this.onLayout?.();
     });
   }
 }

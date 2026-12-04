@@ -25,20 +25,31 @@
     <div class="app" id="app">
       <header class="hero" id="hero">
         <div class="hero-row">
-          <h1 class="wordmark" aria-label="ROOT"><span class="wm"><span>R</span><span>O</span><span>O</span><span>T</span></span><span class="brand-led" id="brandLed" aria-hidden="true"></span></h1>
+          <div class="brand">
+            <h1 class="wordmark" aria-label="ROOT"><span class="wm"><span>R</span><span>O</span><span>O</span><span>T</span></span></h1>
+            <p class="brand-sub">Sampler companion</p>
+          </div>
           <div class="top-actions">
-            <button class="pill" id="profileBtn" aria-label="Capture profile">
-              <span class="chip-led"></span><span class="chip-text">MPC Speaker</span>
+            <button class="pill" id="profileBtn" aria-label="Capture profile — tap to switch">
+              <span class="chip-led"></span><span class="chip-text">MPC Speaker</span><span class="pill-chev" data-icon="ChevronsUpDown"></span>
             </button>
             <button class="round-btn" id="clearBtn" aria-label="Clear results" data-icon="RotateCcw"></button>
           </div>
         </div>
 
-        <div class="signal" id="signal" aria-live="polite">
-          <span class="signal-label">Input</span>
-          <div class="signal-meter" id="signalMeter" aria-hidden="true"><b class="sm-fill"></b><i class="sm-peak"></i></div>
-          <span class="signal-state" id="signalState">—</span>
-          <span class="signal-info" id="signalInfo">Mic off</span>
+        <div class="mic-card" id="signal" aria-live="polite">
+          <div class="mic-row">
+            <span class="mic-icon" id="brandLed" data-icon="Mic"><i class="mic-pulse"></i></span>
+            <div class="mic-text">
+              <span class="mic-title" id="micTitle">Microphone off</span>
+              <span class="mic-sub" id="signalInfo">Tap the red button to listen</span>
+            </div>
+            <span class="q-pill" id="signalState">Idle</span>
+          </div>
+          <div class="mic-meter-row">
+            <div class="signal-meter" id="signalMeter" aria-hidden="true"><b class="sm-fill"></b><i class="sm-peak"></i><span class="sm-scale"><i></i><i></i><i></i><i></i><i></i></span></div>
+            <span class="mic-db" id="micDb">−∞ dB</span>
+          </div>
         </div>
 
         <div class="segmented" id="modeSeg" role="tablist" aria-label="Analysis mode">
@@ -119,7 +130,7 @@
           </header>
           <div class="m-body"><div class="m-inner">
             <div class="tuner">
-              <div class="tuner-note" id="tunerNote"><span class="tn-name dim">—</span><span class="tn-acc"></span><span class="tn-oct"></span></div>
+              <div class="tuner-note empty" id="tunerNote"><span class="tn-name dim">No pitch yet</span><span class="tn-acc"></span><span class="tn-oct"></span></div>
               <div class="tuner-read">
                 <div><span class="num" id="tunerHz">—</span><span class="unit">Hz</span></div>
                 <div><span class="num" id="tunerCents">—</span><span class="unit">cents</span></div>

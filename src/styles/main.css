@@ -93,30 +93,25 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
 .hero { padding-top: 8px; }
-.hero-row { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
-.wordmark {
-  margin: 0; display: flex; align-items: center; gap: 10px;
-  font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: 0.12em; line-height: 1;
-}
+.hero-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.brand { min-width: 0; }
+.wordmark { margin: 0; font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: 0.1em; line-height: 1; }
 .wm { display: flex; overflow: hidden; padding: 3px 0; }
 .wm span { display: inline-block; }
-.brand-led {
-  width: 9px; height: 9px; border-radius: 50%; margin-top: 2px;
-  background: var(--card-3); transition: background 0.3s, box-shadow 0.3s;
-}
-.brand-led.on { background: var(--red); box-shadow: 0 0 12px 2px rgba(255, 45, 58, 0.6); }
-.top-actions { display: flex; align-items: center; gap: 8px; }
+.brand-sub { margin: 4px 0 0; font-size: 13px; font-weight: 500; color: var(--label-2); letter-spacing: 0; }
+.top-actions { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
 .pill {
-  height: 32px; padding: 0 13px 0 11px; border-radius: 999px; display: flex; align-items: center; gap: 7px;
-  font-size: 13px; font-weight: 600; color: var(--label);
-  background: var(--fill);
-  transition: transform 0.25s var(--spring), background 0.2s;
+  height: 34px; padding: 0 9px 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 7px;
+  font-size: 13.5px; font-weight: 600; color: var(--label); white-space: nowrap;
+  background: var(--fill); transition: transform 0.25s var(--spring), background 0.2s;
 }
 .pill:active { transform: scale(0.94); background: rgba(120,120,128,0.36); }
+.pill-chev { color: var(--label-3); display: grid; }
+.pill-chev svg.lucide { width: 13px; height: 13px; stroke-width: 2.4; }
 .chip-led { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 8px rgba(255,159,10,0.6); }
-.pill.general .chip-led { background: #8e8e93; box-shadow: none; }
+.pill.general .chip-led { background: #0a84ff; box-shadow: 0 0 8px rgba(10,132,255,0.6); }
 .round-btn {
-  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--label);
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--label);
   background: var(--fill); transition: transform 0.25s var(--spring), background 0.2s;
 }
 .round-btn svg.lucide { width: 16px; height: 16px; stroke-width: 2.3; }
@@ -124,26 +119,45 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
 .round-btn.small { width: 28px; height: 28px; }
 .round-btn.small svg.lucide { width: 14px; height: 14px; }
 
-/* Signal */
-.signal { margin-top: 14px; display: flex; align-items: center; gap: 10px; height: 20px; font-size: 12px; }
-.signal-label { color: var(--label-2); font-weight: 600; }
-.signal-meter { position: relative; flex: 1; max-width: 190px; height: 6px; border-radius: 3px; background: var(--fill-2); overflow: hidden; }
+/* Microphone status card */
+.mic-card { margin-top: 18px; padding: 14px; border-radius: 20px; background: var(--card); }
+.mic-row { display: flex; align-items: center; gap: 12px; }
+.mic-icon {
+  position: relative; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--fill-2); color: var(--label-2); transition: background 0.35s, color 0.35s, box-shadow 0.35s;
+}
+.mic-icon svg.lucide { width: 18px; height: 18px; position: relative; z-index: 1; }
+.mic-pulse { position: absolute; inset: 0; border-radius: 50%; background: var(--red); opacity: 0; }
+.mic-icon.on { background: var(--red); color: #fff; box-shadow: 0 4px 18px rgba(255,45,58,0.45); }
+.mic-icon.on .mic-pulse { animation: micpulse 1.6s var(--out) infinite; }
+@keyframes micpulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.9); opacity: 0; } }
+.mic-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mic-title { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mic-sub { font-size: 13px; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.q-pill {
+  flex: 0 0 auto; height: 26px; padding: 0 11px; border-radius: 999px; display: flex; align-items: center; line-height: 1;
+  font-size: 12.5px; font-weight: 650; color: var(--label-2); background: var(--fill-2); transition: background 0.3s, color 0.3s;
+}
+.q-pill.good { color: var(--green); background: rgba(48,209,88,0.15); }
+.q-pill.warn { color: var(--orange); background: rgba(255,159,10,0.15); }
+.q-pill.bad { color: var(--red); background: var(--red-soft); }
+.mic-meter-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.signal-meter { position: relative; flex: 1; height: 8px; border-radius: 4px; background: var(--fill-2); overflow: hidden; }
 .sm-fill {
-  position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); border-radius: 3px;
-  background: linear-gradient(90deg, #f5f5f7 0%, #f5f5f7 72%, var(--orange) 86%, var(--red) 100%);
-  background-size: 190px 100%;
-  transition: transform 0.07s linear;
+  position: absolute; inset: 0; border-radius: 4px;
+  /* Fixed colour zones: white up to −12 dB, orange to −3 dB, red above. Revealed with clip-path. */
+  background: linear-gradient(90deg, #fff 0%, #fff 80%, var(--orange) 84%, var(--orange) 94%, var(--red) 96%);
+  clip-path: inset(0 100% 0 0 round 4px);
+  transition: clip-path 0.07s linear;
 }
 .sm-peak { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; border-radius: 1px; background: #fff; opacity: 0; transition: transform 0.1s linear, opacity 0.3s; }
-.signal-state { font-weight: 650; color: var(--label-2); min-width: 44px; }
-.signal-state.good { color: var(--green); }
-.signal-state.warn { color: var(--orange); }
-.signal-state.bad { color: var(--red); }
-.signal-info { margin-left: auto; color: var(--label-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sm-scale { position: absolute; inset: 0; display: flex; justify-content: space-evenly; pointer-events: none; }
+.sm-scale i { width: 1px; background: rgba(0,0,0,0.45); }
+.mic-db { flex: 0 0 auto; min-width: 58px; text-align: right; font-size: 13px; font-weight: 600; color: var(--label-3); font-variant-numeric: tabular-nums; }
 
 /* ── Segmented control (UISegmentedControl) ─────────────────────────── */
 .segmented {
-  position: relative; margin-top: 16px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  position: relative; margin-top: 14px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   height: 36px; padding: 2px; border-radius: 10px; background: var(--fill-3);
 }
 .segmented button {
@@ -314,7 +328,8 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
   font-family: var(--rounded);
 }
 .tn-name { font-size: 120px; font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; }
-.tn-name.dim { color: var(--label-4); font-weight: 500; }
+.tn-name.dim { color: var(--label-3); font-size: 30px; font-weight: 650; letter-spacing: -0.02em; }
+.tuner-note.empty { align-items: center; }
 .tn-acc { font-size: 50px; font-weight: 650; margin-top: 12px; }
 .tn-oct { font-size: 34px; font-weight: 600; color: var(--label-3); align-self: flex-end; margin-bottom: 12px; margin-left: 2px; }
 .tuner-read { display: flex; justify-content: space-between; margin-top: 4px; }

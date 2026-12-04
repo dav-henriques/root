@@ -18,6 +18,10 @@ const persist = () => savePrefs(prefs);
 
 const engine = new AudioEngine();
 const modules = new ModuleManager(prefs, persist);
+modules.onLayout = () => {
+  spectrum.dirty = true;
+  kick(1500);
+};
 const signal = new SignalView();
 const keyView = new KeyView();
 const chordView = new ChordView({
@@ -59,28 +63,30 @@ const listen = new ListenButton({
 engine.on('state', ({ state, reason, message, settings }) => {
   listen.setState(state);
   listening = state === 'listening';
-  $('#brandLed').classList.toggle('on', listening);
+  $('#brandLed').classList.toggle('on', listening || state === 'requesting' || state === 'starting');
   $('#navDot').classList.toggle('on', listening);
   if (state === 'listening') {
     hideBanner();
     listen.setAnalyser(engine.analyser);
     spectrum.setAnalyser(engine.analyser, engine.ctx.sampleRate);
-    const agc = settings?.autoGainControl === false ? 'Raw' : settings?.autoGainControl === true ? 'AGC on' : 'AGC ?';
-    signal.setInfo(`${(engine.ctx.sampleRate / 1000).toFixed(1)} kHz · ${agc}`);
+    const agc = settings?.autoGainControl === false ? 'raw input' : settings?.autoGainControl === true ? 'auto gain on' : 'gain unknown';
+    signal.setStatus('Listening', `${(engine.ctx.sampleRate / 1000).toFixed(1)} kHz · ${agc}`);
   }
-  if (state === 'analyzing') signal.setInfo('Consolidating…');
+  if (state === 'requesting' || state === 'starting') signal.setStatus('Starting…', 'Allow microphone access if asked', 'Wait');
+  if (state === 'analyzing') signal.setStatus('Analyzing', 'Consolidating the session…', 'Wait');
   if (state === 'idle') {
     listen.reset();
     listen.setAnalyser(null);
     spectrum.setAnalyser(null);
+    signal.setStatus('Microphone off', results ? 'Results kept · tap to listen again' : 'Tap the red button to listen', 'Idle');
     signal.update(null, false);
-    signal.setInfo('Mic off');
     const msg = { background: 'Session ended — app left the foreground', interrupted: 'Session ended — audio was interrupted', ended: 'Session ended — microphone stopped' }[reason];
     if (msg) toast(msg);
   }
   if (state === 'error') {
     listen.reset();
-    signal.setInfo('Mic off');
+    signal.setStatus('Microphone unavailable', 'See the message below', 'Error');
+    signal.update(null, false);
     showBanner(message);
     haptic('heavy');
   }
@@ -173,8 +179,12 @@ function setMode(mode, animate = true) {
     b.setAttribute('aria-selected', String(b === active));
   });
   moveThumb(modeSeg, active, animate);
+  // If the user is deep in the page, bring the mode control into view first.
+  const segTop = modeSeg.getBoundingClientRect().top + window.scrollY - 70;
+  if (animate && window.scrollY > segTop) window.scrollTo({ top: Math.max(0, segTop), behavior: reduced ? 'auto' : 'smooth' });
   modules.setMode(mode, animate);
   engine.setMode(mode);
+  kick(1500);
 }
 $$('button', modeSeg).forEach((b) =>
   b.addEventListener('click', () => {
@@ -309,11 +319,10 @@ function intro() {
   const visibleModules = $$('.module').filter((m) => !m.hidden);
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.from('.wm span', { yPercent: 115, duration: 0.95, stagger: 0.07 }, 0.05)
-    .fromTo('#brandLed', { scale: 0 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1.4, 0.4)' }, 0.35)
-    .add(() => $('#brandLed').classList.add('on'), 0.4)
-    .add(() => $('#brandLed').classList.remove('on'), 0.7)
+    .from('.brand-sub', { opacity: 0, y: 8, filter: 'blur(6px)', duration: 0.8, clearProps: 'filter' }, 0.3)
     .fromTo('.top-actions > *', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.8, stagger: 0.07, ease: 'elastic.out(1, 0.6)', clearProps: 'transform,opacity' }, 0.2)
-    .from('.signal', { opacity: 0, y: 8, filter: 'blur(6px)', duration: 0.7, clearProps: 'filter' }, 0.3)
+    .from('.mic-card', { opacity: 0, y: 16, scale: 0.97, filter: 'blur(8px)', duration: 0.9, clearProps: 'filter,transform' }, 0.3)
+    .fromTo('#brandLed', { scale: 0 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1.3, 0.45)', clearProps: 'transform' }, 0.5)
     .from('#modeSeg', { opacity: 0, y: 12, scale: 0.97, filter: 'blur(8px)', duration: 0.8, clearProps: 'filter' }, 0.36)
     .from(visibleModules, { opacity: 0, y: 40, scale: 0.96, filter: 'blur(10px)', duration: 1, stagger: 0.07, clearProps: 'filter,transform' }, 0.45)
     .from('.island', { y: 120, scale: 0.8, duration: 1.1, ease: 'elastic.out(1, 0.7)' }, 0.5)

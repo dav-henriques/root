@@ -32,26 +32,51 @@ export class SignalView {
     this.fill = this.meter.querySelector('.sm-fill');
     this.peak = this.meter.querySelector('.sm-peak');
     this.state = $('#signalState');
+    this.title = $('#micTitle');
     this.info = $('#signalInfo');
+    this.db = $('#micDb');
+    this.idleState = 'Idle';
   }
   update(sig, listening) {
     if (!listening || !sig) {
-      this.fill.style.transform = 'scaleX(0)';
+      this.fill.style.clipPath = 'inset(0 100% 0 0 round 4px)';
       this.peak.style.opacity = '0';
-      this.state.textContent = '—';
-      this.state.className = 'signal-state';
+      this.setQuality(this.idleState, '');
+      this.db.textContent = '−∞ dB';
       return;
     }
     // −66 dBFS … 0 dBFS
     const lvl = Math.max(0, Math.min(1, (sig.rmsDb + 66) / 66));
     const pk = Math.max(0, Math.min(1, (sig.peakDb + 66) / 66));
-    this.fill.style.transform = `scaleX(${lvl.toFixed(3)})`;
+    this.fill.style.clipPath = `inset(0 ${((1 - lvl) * 100).toFixed(1)}% 0 0 round 4px)`;
     this.peak.style.opacity = '1';
     this.peak.style.transform = `translateX(${(pk * this.meter.clientWidth - 2).toFixed(1)}px)`;
+    this.db.textContent = sig.rmsDb < -90 ? '−∞ dB' : `${sig.rmsDb < 0 ? '−' : ''}${Math.abs(sig.rmsDb).toFixed(0)} dB`;
     const map = { silent: ['Quiet', 'warn'], low: ['Low', 'warn'], good: ['Good', 'good'], hot: ['Hot', 'warn'], clip: ['Clipping', 'bad'], noisy: ['Noisy', 'warn'] };
     const [t, c] = map[sig.quality] || ['—', ''];
-    this.state.textContent = t;
-    this.state.className = 'signal-state ' + c;
+    this.setQuality(t, c);
+  }
+  setQuality(text, cls) {
+    if (this.state.textContent !== text) {
+      this.state.textContent = text;
+      gsap.fromTo(this.state, { scale: 0.85 }, { scale: 1, duration: d(0.45), ease: 'back.out(2.5)' });
+    }
+    this.state.className = 'q-pill ' + cls;
+  }
+  /** Title + subtitle of the microphone card, with a soft text morph. */
+  setStatus(title, sub, idleState) {
+    if (idleState) this.idleState = idleState;
+    for (const [el, txt] of [[this.title, title], [this.info, sub]]) {
+      if (el.textContent === txt) continue;
+      gsap.killTweensOf(el);
+      gsap.to(el, {
+        opacity: 0, y: -5, duration: d(0.12), ease: 'power2.in',
+        onComplete: () => {
+          el.textContent = txt;
+          gsap.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: d(0.35), ease: 'expo.out' });
+        },
+      });
+    }
   }
   setInfo(text) {
     this.info.textContent = text;
@@ -350,8 +375,9 @@ export class TunerView {
     if (this.noteEl.dataset.key === key) return;
     this.noteEl.dataset.key = key;
     const apply = () => {
+      this.noteEl.classList.toggle('empty', !t);
       if (!t) {
-        this.nameEl.textContent = '—';
+        this.nameEl.textContent = 'No pitch yet';
         this.nameEl.classList.add('dim');
         this.accEl.textContent = '';
         this.octEl.textContent = '';
