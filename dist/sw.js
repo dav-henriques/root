@@ -1,12 +1,19 @@
 // ROOT service worker — generated at build time. Cache-first for the app shell and all assets.
-const VERSION = '328abeeed5a7';
+const VERSION = '7edd95a1c94e';
 const CACHE = `root-${VERSION}`;
 const PRECACHE = [
   "./",
   "./assets/analysis.worker-BV7Jxw3i.js",
   "./assets/capture.worklet-BpYXYoNA.js",
-  "./assets/index-BdugihyG.js",
-  "./assets/index-DxtmUuKg.css",
+  "./assets/index-Dj-hvJOH.css",
+  "./assets/index-Dw8F1bEj.js",
+  "./assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+  "./assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+  "./assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
+  "./assets/inter-greek-wght-normal-CkhJZR-_.woff2",
+  "./assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+  "./assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+  "./assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

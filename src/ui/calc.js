@@ -91,7 +91,7 @@ export class CalcView {
       this.root.value = tonic;
       this.mode.value = mode;
     }
-    [this.bpm, this.root].forEach((el) => gsap.fromTo(el, { boxShadow: 'inset 0 0 0 1px rgba(255,59,66,0.9), inset 0 4px 10px rgba(0,0,0,0.5)' }, { boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.07), inset 0 4px 10px rgba(0,0,0,0.5)', duration: d(1.2), ease: 'power2.out', clearProps: 'boxShadow' }));
+    [this.bpm, this.root].forEach((el) => gsap.fromTo(el, { boxShadow: '0 0 0 2px rgba(255,45,58,0.9)' }, { boxShadow: '0 0 0 2px rgba(255,45,58,0)', duration: d(1.2), ease: 'power2.out', clearProps: 'boxShadow' }));
     this.applyTargetKey();
   }
 
@@ -101,14 +101,14 @@ export class CalcView {
     let cells = [];
     let hint = '';
     if (!(bpm > 0)) {
-      cells = [['—', '—'], ['—', '—'], ['—', '—']];
+      cells = [['New key', '—'], ['New BPM', '—'], ['Speed', '—']];
     } else if (this.calc === 'repitch') {
       const r = repitch(bpm, this.st);
       const newKey = `${transposeNote(this.root.value, this.st)} ${this.mode.value === 'minor' ? 'min' : 'maj'}`;
       cells = [
-        ['NEW KEY', newKey],
-        ['NEW BPM', r.bpm.toFixed(2)],
-        ['SPEED', `${sign(r.speedPct)}<small>%</small>`],
+        ['New key', newKey],
+        ['New BPM', r.bpm.toFixed(2)],
+        ['Speed', `${sign(r.speedPct, 1)}<small>%</small>`],
       ];
       hint = `Set by hand on the MPC: <b>Warp → Pitch</b>, <b>${(this.st > 0 ? '+' : '') + this.st} st</b> — tempo and pitch move together (${keyName} → ${newKey}).${this.viaRelative && this.troot.value ? ' Target compared through its relative key.' : ''}`;
     } else {
@@ -116,12 +116,12 @@ export class CalcView {
       if (tgt > 0) {
         const t = timeStretch(bpm, tgt);
         cells = [
-          ['KEY', `${keyName}<small> kept</small>`],
-          ['RATIO', `×${t.ratio.toFixed(4)}`],
-          ['DURATION', `${sign(t.durationPct)}<small>%</small>`],
+          ['Key', `${keyName}`],
+          ['Ratio', `×${t.ratio.toFixed(3)}`],
+          ['Length', `${sign(t.durationPct, 1)}<small>%</small>`],
         ];
         hint = `Set by hand on the MPC: <b>Warp → Time Stretch</b>, target <b>${tgt.toFixed(1)} BPM</b> — pitch stays at ${keyName}.`;
-      } else cells = [['KEY', keyName], ['RATIO', '—'], ['DURATION', '—']];
+      } else cells = [['Key', keyName], ['Ratio', '—'], ['Length', '—']];
     }
     const html = cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     if (this.results.innerHTML !== html) {
@@ -129,7 +129,7 @@ export class CalcView {
       if (animate) gsap.fromTo(this.results.querySelectorAll('dd'), { y: 6, opacity: 0.2 }, { y: 0, opacity: 1, duration: d(0.4), ease: 'expo.out', stagger: 0.04 });
     }
     this.hint.innerHTML = hint;
-    this.summaryText = cells[0][1] === '—' ? '—' : this.calc === 'repitch' ? `${(this.st > 0 ? '+' : '') + this.st} st · ${cells[1][1]} BPM` : `${cells[1][1]} · ${this.target.value} BPM`;
+    this.summaryText = cells[1][1] === '—' ? '—' : this.calc === 'repitch' ? `${(this.st > 0 ? '+' : '') + this.st} st · ${cells[1][1]} BPM` : `${cells[1][1]} · ${this.target.value} BPM`;
     this.onChange?.();
   }
 
@@ -141,7 +141,7 @@ export class CalcView {
 export function moveThumb(seg, btn, animate) {
   const thumb = seg.querySelector('.seg-thumb');
   if (!btn || !thumb) return;
-  const x = btn.offsetLeft - 3;
+  const x = btn.offsetLeft - (parseFloat(getComputedStyle(thumb).left) || 0);
   const w = btn.offsetWidth;
   if (animate) gsap.to(thumb, { x, width: w, duration: d(0.55), ease: 'elastic.out(1, 0.75)' });
   else gsap.set(thumb, { x, width: w });
@@ -182,7 +182,7 @@ export class TapView {
     // Pad animation: press, ripple, label kick.
     gsap.fromTo(this.pad, { scale: 0.955 }, { scale: 1, duration: d(0.5), ease: 'elastic.out(1.1, 0.4)', overwrite: true });
     gsap.fromTo(this.rip, { scale: 0.4, opacity: 0.85 }, { scale: 9, opacity: 0, duration: d(0.7), ease: 'expo.out', overwrite: true });
-    gsap.fromTo(this.label, { color: '#ff474d' }, { color: '#a3a3a8', duration: d(0.5), ease: 'power2.out', overwrite: true });
+    gsap.fromTo(this.label, { scale: 1.18, color: '#ff2d3a' }, { scale: 1, color: '#ffffff', duration: d(0.5), ease: 'elastic.out(1.2, 0.5)', overwrite: true });
 
     if (this.taps.length >= 2) {
       const iv = [];
@@ -199,11 +199,10 @@ export class TapView {
       }
     }
     this.meta.textContent = `${this.taps.length} tap${this.taps.length === 1 ? '' : 's'}`;
-    this.pad.closest('.module').querySelector('.tap-read').classList.remove('stale');
     // Auto-reset after inactivity (value stays visible, dimmed).
     this.idle = setTimeout(() => {
       this.taps = [];
-      this.meta.textContent = this.bpm ? 'reset · tap to restart' : '0 taps';
+      this.meta.textContent = this.bpm ? 'Reset — tap to start again' : 'Tap at least twice';
       gsap.to($('#tapOdo'), { opacity: 0.45, duration: d(0.6) });
     }, 2500);
     gsap.to($('#tapOdo'), { opacity: 1, duration: d(0.15) });

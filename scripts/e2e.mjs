@@ -27,7 +27,7 @@ const live = await page.evaluate(() => ({
   key: document.querySelector('#keyName').textContent,
   chord: document.querySelector('#chordName').textContent,
   timeline: [...document.querySelectorAll('.tl-chip b')].map((b) => b.textContent),
-  bpm: document.querySelector('#bpmOdo .odo-col') ? document.querySelector('.tempo-alts #altOne .mono').textContent : null,
+  bpm: document.querySelector('#bpmOdo .odo-col') ? document.querySelector('.tempo-alts #altOne .num').textContent : null,
   tuner: document.querySelector('#tunerNote').textContent + ' ' + document.querySelector('#tunerHz').textContent + 'Hz ' + document.querySelector('#tunerCents').textContent + 'c',
   signal: document.querySelector('#signalState').textContent + ' / ' + document.querySelector('#signalInfo').textContent,
 }));
@@ -41,7 +41,7 @@ const fin = await page.evaluate(() => ({
   key: document.querySelector('#keyName').textContent,
   scale: [...document.querySelectorAll('#scaleNotes .note')].map((n) => n.textContent).join(' '),
   timeline: [...document.querySelectorAll('.tl-chip b')].map((b) => b.textContent),
-  bpm: document.querySelector('.tempo-alts #altOne .mono').textContent,
+  bpm: document.querySelector('.tempo-alts #altOne .num').textContent,
   save: !document.querySelector('#saveBtn').disabled,
   micTracksLive: window.__root ? (window.__root.engine.stream ? 'still open' : 'closed') : 'n/a',
 }));

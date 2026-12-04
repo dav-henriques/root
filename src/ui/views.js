@@ -5,17 +5,19 @@ import { $, icon, fitCanvas, fmt } from './util.js';
 import { PITCH_CLASSES } from '../dsp/notes.js';
 import { scaleNotes } from '../theory/music.js';
 
-const MODE_LABEL = { major: 'MAJOR', minor: 'MINOR' };
+const MODE_LABEL = { major: 'Major', minor: 'Minor' };
 
 function setConf(el, value, low = 0.45) {
-  if (!el._segs) {
-    el.innerHTML = '';
-    el._segs = Array.from({ length: 10 }, () => el.appendChild(document.createElement('i')));
+  if (!el._bar) {
+    el.innerHTML = '<span class="ct"><b></b></span><span class="cv">—</span>';
+    el._bar = el.querySelector('b');
+    el._val = el.querySelector('.cv');
   }
-  const n = value == null ? 0 : Math.round(value * 10);
-  el._segs.forEach((s, i) => s.classList.toggle('on', i < n));
+  const v = value == null ? 0 : Math.max(0, Math.min(1, value));
+  el._bar.style.transform = `scaleX(${v.toFixed(3)})`;
+  el._val.textContent = value == null ? '—' : `${Math.round(v * 100)}%`;
   el.classList.toggle('low', value != null && value < low);
-  el.setAttribute('aria-label', value == null ? 'No confidence' : `Confidence ${Math.round(value * 100)}%`);
+  el.setAttribute('aria-label', value == null ? 'No confidence' : `Confidence ${Math.round(v * 100)}%`);
 }
 
 function setStatus(el, text, live = false) {
@@ -27,29 +29,26 @@ function setStatus(el, text, live = false) {
 export class SignalView {
   constructor() {
     this.meter = $('#signalMeter');
+    this.fill = this.meter.querySelector('.sm-fill');
+    this.peak = this.meter.querySelector('.sm-peak');
     this.state = $('#signalState');
     this.info = $('#signalInfo');
-    this.segs = Array.from({ length: 16 }, (_, i) => {
-      const s = document.createElement('i');
-      if (i >= 12) s.dataset.zone = i >= 15 ? 'clip' : 'hot';
-      return this.meter.appendChild(s);
-    });
   }
   update(sig, listening) {
     if (!listening || !sig) {
-      this.segs.forEach((s) => s.classList.remove('on', 'hot', 'clip'));
+      this.fill.style.transform = 'scaleX(0)';
+      this.peak.style.opacity = '0';
       this.state.textContent = '—';
       this.state.className = 'signal-state';
       return;
     }
-    // −66 dBFS … 0 dBFS over 16 segments.
-    const lit = Math.max(0, Math.min(16, Math.round(((sig.rmsDb + 66) / 60) * 16)));
-    this.segs.forEach((s, i) => {
-      s.classList.toggle('on', i < lit);
-      s.classList.toggle('hot', i >= 12 && i < 15);
-      s.classList.toggle('clip', i >= 15 || (sig.quality === 'clip' && i === lit - 1));
-    });
-    const map = { silent: ['QUIET', 'warn'], low: ['LOW', 'warn'], good: ['GOOD', ''], hot: ['HOT', 'warn'], clip: ['CLIP', 'bad'], noisy: ['NOISY', 'warn'] };
+    // −66 dBFS … 0 dBFS
+    const lvl = Math.max(0, Math.min(1, (sig.rmsDb + 66) / 66));
+    const pk = Math.max(0, Math.min(1, (sig.peakDb + 66) / 66));
+    this.fill.style.transform = `scaleX(${lvl.toFixed(3)})`;
+    this.peak.style.opacity = '1';
+    this.peak.style.transform = `translateX(${(pk * this.meter.clientWidth - 2).toFixed(1)}px)`;
+    const map = { silent: ['Quiet', 'warn'], low: ['Low', 'warn'], good: ['Good', 'good'], hot: ['Hot', 'warn'], clip: ['Clipping', 'bad'], noisy: ['Noisy', 'warn'] };
     const [t, c] = map[sig.quality] || ['—', ''];
     this.state.textContent = t;
     this.state.className = 'signal-state ' + c;
@@ -84,7 +83,7 @@ export class KeyView {
   clear() {
     this.current = null;
     this.name.dataset.text = '';
-    this.name.innerHTML = '<span class="dim">—</span>';
+    this.name.innerHTML = '<span class="ph">No key yet</span>';
     this.root.textContent = '—';
     this.mode.textContent = '—';
     this.evidence.textContent = '0.0 s';
@@ -103,7 +102,7 @@ export class KeyView {
     this.scale.dataset.sig = sig;
     this.scale.innerHTML = '';
     if (!key) {
-      this.scale.innerHTML = '<span class="empty">—</span>';
+      this.scale.innerHTML = '<span class="empty">Shown once a key is found</span>';
       this.bars.forEach((b) => b.el.classList.remove('in-scale', 'tonic'));
       return;
     }
@@ -183,9 +182,10 @@ export class ChordView {
   clear() {
     this.label = null;
     this.items = [];
-    this.track.innerHTML = '<span class="timeline-empty">No chords yet</span>';
-    this.name.innerHTML = '<span class="dim">—</span>';
-    this.notes.innerHTML = '&nbsp;';
+    this.track.innerHTML = '<span class="timeline-empty">Chords will appear here as they change</span>';
+    this.name.innerHTML = '<span class="ph">No chord yet</span>';
+    this.notes.innerHTML = '';
+    this.notes.dataset.sig = '';
     this.badge.hidden = true;
     setConf(this.conf, null);
     setStatus(this.status, 'Waiting for harmony');
@@ -198,7 +198,7 @@ export class ChordView {
       opacity: 0, x: -20, scale: 0.9, filter: 'blur(4px)', duration: d(0.28), stagger: 0.025, ease: 'power2.in',
       onComplete: () => {
         this.items = [];
-        this.track.innerHTML = '<span class="timeline-empty">No chords yet</span>';
+        this.track.innerHTML = '<span class="timeline-empty">Chords will appear here as they change</span>';
       },
     });
   }
@@ -225,8 +225,17 @@ export class ChordView {
     if (c.status === 'ok') {
       const qSuffix = c.label.slice(PITCH_CLASSES[c.root].length);
       this.setChord(c.label, PITCH_CLASSES[c.root], qSuffix);
-      const notesTxt = c.notes.join('  ·  ');
-      if (this.notes.textContent !== notesTxt) this.notes.textContent = notesTxt;
+      const sig = c.notes.join(',');
+      if (this.notes.dataset.sig !== sig) {
+        this.notes.dataset.sig = sig;
+        this.notes.innerHTML = '';
+        const chips = c.notes.map((n) => {
+          const sp = document.createElement('span');
+          sp.textContent = n;
+          return this.notes.appendChild(sp);
+        });
+        gsap.fromTo(chips, { opacity: 0, y: 6, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: d(0.45), ease: 'back.out(2)', stagger: 0.03 });
+      }
       setConf(this.conf, c.confidence);
       this.badge.hidden = !c.estimated;
       setStatus(this.status, c.holding ? 'Uncertain chord — holding last' : c.estimated ? 'Estimated — ambiguous harmony' : 'Detected', listening);
@@ -243,7 +252,7 @@ export class ChordView {
     if (!tl.length) {
       if (this.items.length) {
         this.items = [];
-        this.track.innerHTML = '<span class="timeline-empty">No chords yet</span>';
+        this.track.innerHTML = '<span class="timeline-empty">Chords will appear here as they change</span>';
       }
       return;
     }
@@ -327,7 +336,7 @@ export class TunerView {
   clear() {
     this.note = null;
     this.setNote(null);
-    this.hz.textContent = '———.—';
+    this.hz.textContent = '—';
     this.cents.textContent = '—';
     this.active = false;
     this.spring.target = 0;
@@ -363,7 +372,7 @@ export class TunerView {
     if (t.status === 'ok') {
       this.note = `${t.note}${t.octave}`;
       this.setNote(t);
-      this.hz.textContent = t.freq.toFixed(1).padStart(6, ' ');
+      this.hz.textContent = t.freq.toFixed(1);
       const c = Math.round(t.cents);
       this.cents.textContent = (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c);
       this.spring.target = Math.max(-50, Math.min(50, t.cents));
@@ -381,7 +390,7 @@ export class TunerView {
       Object.values(this.states).forEach((s) => s.classList.remove('on'));
       if (listening && t.status !== 'ok') {
         this.setNote(null);
-        this.hz.textContent = '———.—';
+        this.hz.textContent = '—';
         this.cents.textContent = '—';
         this.note = null;
         this.spring.target = 0;
@@ -447,7 +456,7 @@ export class TempoView {
     Object.entries(this.alts).forEach(([f, el]) => {
       el.disabled = !this.bpm;
       el.classList.toggle('active', Number(f) === this.factor);
-      el.querySelector('.mono').textContent = this.bpm ? (this.bpm * Number(f)).toFixed(1) : '—';
+      el.querySelector('.num').textContent = this.bpm ? (this.bpm * Number(f)).toFixed(1) : '—';
     });
   }
 
@@ -488,7 +497,7 @@ export class TempoView {
     if (bpm && this.onsets.length) {
       const strong = this.onsets.reduce((a, b) => (b.s > a.s * 0.9 && b.dt < a.dt ? b : a), this.onsets[0]);
       const T = 60 / bpm;
-      ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
       ctx.lineWidth = 1 * dpr;
       for (let k = -2; k < span / T + 2; k++) {
         const dt = strong.dt + age + k * T;
@@ -511,9 +520,11 @@ export class TempoView {
       if (x < -4 || x > w + 4) continue;
       const hh = (0.25 + 0.75 * (o.s / (maxS || 1))) * (h - 20 * dpr);
       const fresh = Math.max(0, 1 - dt / 0.35);
-      ctx.fillStyle = fresh > 0 ? `rgba(255, ${Math.round(64 + 160 * (1 - fresh))}, ${Math.round(70 + 150 * (1 - fresh))}, 1)` : 'rgba(225,222,214,0.85)';
-      const bw = 2.2 * dpr;
-      ctx.fillRect(x - bw / 2, h - 10 * dpr - hh, bw, hh);
+      ctx.fillStyle = fresh > 0 ? `rgba(255, ${Math.round(45 + 200 * (1 - fresh))}, ${Math.round(58 + 190 * (1 - fresh))}, 1)` : 'rgba(255,255,255,0.85)';
+      const bw = 3 * dpr;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x - bw / 2, h - 10 * dpr - hh, bw, hh, bw / 2) : ctx.rect(x - bw / 2, h - 10 * dpr - hh, bw, hh);
+      ctx.fill();
     }
   }
 

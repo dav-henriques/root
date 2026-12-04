@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -16,67 +16,70 @@
     <title>ROOT</title>
   </head>
   <body>
-    <div class="grain" aria-hidden="true"></div>
+    <!-- Compact navigation bar (appears when the large title scrolls away, like iOS) -->
+    <div class="nav" id="nav" aria-hidden="true">
+      <div class="nav-glass"></div>
+      <div class="nav-title"><span class="nav-dot" id="navDot"></span>ROOT</div>
+    </div>
 
     <div class="app" id="app">
-      <header class="top">
-        <div class="brand" aria-label="ROOT">
-          <span class="brand-led" id="brandLed" aria-hidden="true"></span>
-          <h1 class="wordmark"><span>R</span><span>O</span><span>O</span><span>T</span></h1>
+      <header class="hero" id="hero">
+        <div class="hero-row">
+          <h1 class="wordmark" aria-label="ROOT"><span class="wm"><span>R</span><span>O</span><span>O</span><span>T</span></span><span class="brand-led" id="brandLed" aria-hidden="true"></span></h1>
+          <div class="top-actions">
+            <button class="pill" id="profileBtn" aria-label="Capture profile">
+              <span class="chip-led"></span><span class="chip-text">MPC Speaker</span>
+            </button>
+            <button class="round-btn" id="clearBtn" aria-label="Clear results" data-icon="RotateCcw"></button>
+          </div>
         </div>
-        <div class="top-actions">
-          <button class="chip" id="profileBtn" aria-label="Capture profile">
-            <span class="chip-led"></span><span class="chip-text">MPC SPEAKER</span>
-          </button>
-          <button class="icon-btn" id="clearBtn" aria-label="Clear results" data-icon="RotateCcw"></button>
+
+        <div class="signal" id="signal" aria-live="polite">
+          <span class="signal-label">Input</span>
+          <div class="signal-meter" id="signalMeter" aria-hidden="true"><b class="sm-fill"></b><i class="sm-peak"></i></div>
+          <span class="signal-state" id="signalState">—</span>
+          <span class="signal-info" id="signalInfo">Mic off</span>
+        </div>
+
+        <div class="segmented" id="modeSeg" role="tablist" aria-label="Analysis mode">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button role="tab" data-mode="sample">Sample</button>
+          <button role="tab" data-mode="instrument">Instrument</button>
+          <button role="tab" data-mode="drums">Drums</button>
         </div>
       </header>
-
-      <div class="signal" id="signal" aria-live="polite">
-        <span class="signal-label">IN</span>
-        <div class="signal-meter" id="signalMeter" aria-hidden="true"></div>
-        <span class="signal-state" id="signalState">—</span>
-        <span class="signal-info" id="signalInfo">MIC OFF</span>
-      </div>
-
-      <div class="segmented" id="modeSeg" role="tablist" aria-label="Analysis mode">
-        <span class="seg-thumb" aria-hidden="true"></span>
-        <button role="tab" data-mode="sample">SAMPLE</button>
-        <button role="tab" data-mode="instrument">INSTRUMENT</button>
-        <button role="tab" data-mode="drums">DRUMS</button>
-      </div>
 
       <div class="banner" id="banner" hidden>
         <span class="banner-icon" data-icon="MicOff"></span>
         <p class="banner-text" id="bannerText"></p>
-        <button class="banner-close icon-btn small" id="bannerClose" aria-label="Dismiss" data-icon="X"></button>
+        <button class="round-btn small" id="bannerClose" aria-label="Dismiss" data-icon="X"></button>
       </div>
 
       <main class="modules" id="modules">
         <!-- KEY -->
         <section class="module" data-module="key" data-modes="sample">
           <header class="m-head">
-            <span class="m-index">01</span><span class="m-title">Key</span>
+            <span class="m-title">Key</span>
             <span class="m-summary" data-summary>—</span>
             <button class="m-toggle" aria-label="Collapse" data-icon="ChevronDown"></button>
           </header>
           <div class="m-body"><div class="m-inner">
-            <div class="lcd">
-              <div class="lcd-row">
-                <span class="lcd-label">KEY</span>
+            <div class="display">
+              <div class="display-top">
+                <span class="eyebrow">Estimated key</span>
                 <div class="conf" id="keyConf" aria-label="Confidence"></div>
               </div>
-              <div class="lcd-big" id="keyName"><span class="dim">—</span></div>
-              <div class="lcd-status" id="keyStatus">Press listen and play a sample</div>
+              <div class="big-value" id="keyName"><span class="ph">No key yet</span></div>
+              <div class="status" id="keyStatus">Press listen and play a sample</div>
             </div>
-            <dl class="facts">
-              <div><dt>ROOT</dt><dd id="keyRoot">—</dd></div>
-              <div><dt>MODE</dt><dd id="keyMode">—</dd></div>
-              <div><dt>EVIDENCE</dt><dd id="keyEvidence" class="mono">0.0 s</dd></div>
+            <dl class="stats">
+              <div><dt>Root</dt><dd id="keyRoot">—</dd></div>
+              <div><dt>Mode</dt><dd id="keyMode">—</dd></div>
+              <div><dt>Evidence</dt><dd id="keyEvidence">0.0 s</dd></div>
             </dl>
-            <div class="sub-label">SCALE</div>
+            <div class="section-label">Scale</div>
             <div class="scale" id="scaleNotes"></div>
-            <div class="sub-label split"><span>PITCH CLASSES</span><span class="legend"><i class="lg-tonic"></i>tonic <i class="lg-scale"></i>in scale</span></div>
+            <div class="section-label split"><span>Pitch classes</span><span class="legend"><i class="lg-tonic"></i>Tonic<i class="lg-scale"></i>In scale</span></div>
             <div class="pcs" id="pcs" aria-label="Detected pitch-class presence"></div>
           </div></div>
         </section>
@@ -84,33 +87,33 @@
         <!-- CHORDS -->
         <section class="module" data-module="chords" data-modes="sample">
           <header class="m-head">
-            <span class="m-index">02</span><span class="m-title">Chords</span>
+            <span class="m-title">Chords</span>
             <span class="m-summary" data-summary>—</span>
             <button class="m-toggle" aria-label="Collapse" data-icon="ChevronDown"></button>
           </header>
           <div class="m-body"><div class="m-inner">
-            <div class="lcd chord-lcd">
-              <div class="lcd-row">
-                <span class="lcd-label">NOW</span>
-                <span class="badge" id="chordBadge" hidden>EST.</span>
+            <div class="display">
+              <div class="display-top">
+                <span class="eyebrow">Now playing</span>
+                <span class="badge" id="chordBadge" hidden>Estimated</span>
                 <div class="conf" id="chordConf"></div>
               </div>
-              <div class="chord-name" id="chordName"><span class="dim">—</span></div>
+              <div class="chord-name" id="chordName"><span class="ph">No chord yet</span></div>
               <div class="chord-notes" id="chordNotes">&nbsp;</div>
-              <div class="lcd-status" id="chordStatus">Waiting for harmony</div>
+              <div class="status" id="chordStatus">Waiting for harmony</div>
             </div>
-            <div class="sub-label split">
-              <span>PROGRESSION</span>
-              <button class="text-btn" id="clearTimeline"><span data-icon="Eraser"></span>Clear</button>
+            <div class="section-label split">
+              <span>Progression</span>
+              <button class="link-btn" id="clearTimeline">Clear</button>
             </div>
-            <div class="timeline" id="timeline"><div class="timeline-track" id="timelineTrack"><span class="timeline-empty">No chords yet</span></div></div>
+            <div class="timeline" id="timeline"><div class="timeline-track" id="timelineTrack"><span class="timeline-empty">Chords will appear here as they change</span></div></div>
           </div></div>
         </section>
 
         <!-- TUNER -->
         <section class="module" data-module="tuner" data-modes="instrument">
           <header class="m-head">
-            <span class="m-index">03</span><span class="m-title">Tuner</span>
+            <span class="m-title">Tuner</span>
             <span class="m-summary" data-summary>—</span>
             <button class="m-toggle" aria-label="Collapse" data-icon="ChevronDown"></button>
           </header>
@@ -118,8 +121,8 @@
             <div class="tuner">
               <div class="tuner-note" id="tunerNote"><span class="tn-name dim">—</span><span class="tn-acc"></span><span class="tn-oct"></span></div>
               <div class="tuner-read">
-                <div><span class="mono big" id="tunerHz">———.—</span><span class="unit">Hz</span></div>
-                <div><span class="mono big" id="tunerCents">—</span><span class="unit">¢</span></div>
+                <div><span class="num" id="tunerHz">—</span><span class="unit">Hz</span></div>
+                <div><span class="num" id="tunerCents">—</span><span class="unit">cents</span></div>
               </div>
               <div class="tuner-scale" id="tunerScale">
                 <div class="ts-ticks" id="tsTicks"></div>
@@ -127,11 +130,11 @@
                 <div class="ts-needle" id="tsNeedle"></div>
               </div>
               <div class="tuner-states">
-                <span data-ts="flat"><i></i>FLAT</span>
-                <span data-ts="tune"><i></i>IN TUNE</span>
-                <span data-ts="sharp"><i></i>SHARP</span>
+                <span data-ts="flat"><i></i>Flat</span>
+                <span data-ts="tune"><i></i>In tune</span>
+                <span data-ts="sharp"><i></i>Sharp</span>
               </div>
-              <div class="lcd-status center" id="tunerStatus">A4 = 440 Hz</div>
+              <div class="status center" id="tunerStatus">A4 = 440 Hz</div>
             </div>
           </div></div>
         </section>
@@ -139,26 +142,29 @@
         <!-- TEMPO -->
         <section class="module" data-module="tempo" data-modes="sample drums">
           <header class="m-head">
-            <span class="m-index">04</span><span class="m-title">Tempo</span>
+            <span class="m-title">Tempo</span>
             <span class="m-summary" data-summary>—</span>
             <button class="m-toggle" aria-label="Collapse" data-icon="ChevronDown"></button>
           </header>
           <div class="m-body"><div class="m-inner">
-            <div class="tempo-head">
+            <div class="display">
+              <div class="display-top">
+                <span class="eyebrow">Beats per minute</span>
+                <div class="conf" id="tempoConf"></div>
+              </div>
               <div class="bpm-big"><span class="odo" id="bpmOdo"></span><span class="unit">BPM</span></div>
-              <div class="conf" id="tempoConf"></div>
+              <div class="status" id="tempoStatus">Detecting tempo needs ~5 s of audio</div>
             </div>
-            <div class="lcd-status" id="tempoStatus">Detecting tempo needs ~5 s of audio</div>
-            <div class="tempo-alts">
-              <button class="alt" id="altHalf" disabled>½× <span class="mono">—</span></button>
-              <button class="alt active" id="altOne" disabled>1× <span class="mono">—</span></button>
-              <button class="alt" id="altDouble" disabled>2× <span class="mono">—</span></button>
+            <div class="mini-seg tempo-alts">
+              <button class="alt" id="altHalf" disabled>½× <span class="num">—</span></button>
+              <button class="alt active" id="altOne" disabled>1× <span class="num">—</span></button>
+              <button class="alt" id="altDouble" disabled>2× <span class="num">—</span></button>
             </div>
-            <canvas class="onsets" id="onsetCanvas" aria-label="Onsets"></canvas>
-            <dl class="facts">
-              <div><dt>GRID LOCK</dt><dd id="regularity" class="mono">—</dd></div>
-              <div><dt>ONSETS / 6 s</dt><dd id="onsetCount" class="mono">—</dd></div>
-              <div><dt>EVIDENCE</dt><dd id="tempoEvidence" class="mono">0.0 s</dd></div>
+            <canvas class="onsets inset" id="onsetCanvas" aria-label="Onsets"></canvas>
+            <dl class="stats">
+              <div><dt>Grid lock</dt><dd id="regularity">—</dd></div>
+              <div><dt>Onsets · 6 s</dt><dd id="onsetCount">—</dd></div>
+              <div><dt>Evidence</dt><dd id="tempoEvidence">0.0 s</dd></div>
             </dl>
           </div></div>
         </section>
@@ -166,16 +172,16 @@
         <!-- SPECTRUM -->
         <section class="module" data-module="spectrum" data-modes="sample instrument drums">
           <header class="m-head">
-            <span class="m-index">05</span><span class="m-title">Spectrum</span>
+            <span class="m-title">Spectrum</span>
             <span class="m-summary" data-summary>—</span>
             <button class="m-toggle" aria-label="Collapse" data-icon="ChevronDown"></button>
           </header>
           <div class="m-body"><div class="m-inner">
-            <canvas class="spectrum" id="spectrumCanvas" aria-label="Spectrum analyzer"></canvas>
+            <canvas class="spectrum inset" id="spectrumCanvas" aria-label="Spectrum analyzer"></canvas>
             <div class="bands">
-              <div class="band"><span>LOW</span><i><b id="bandLow"></b></i></div>
-              <div class="band"><span>MID</span><i><b id="bandMid"></b></i></div>
-              <div class="band"><span>HIGH</span><i><b id="bandHigh"></b></i></div>
+              <div class="band"><span>Low</span><i><b id="bandLow"></b></i></div>
+              <div class="band"><span>Mid</span><i><b id="bandMid"></b></i></div>
+              <div class="band"><span>High</span><i><b id="bandHigh"></b></i></div>
             </div>
           </div></div>
         </section>
@@ -183,84 +189,85 @@
         <!-- TRANSPOSE -->
         <section class="module" data-module="transpose" data-modes="sample instrument drums">
           <header class="m-head">
-            <span class="m-index">06</span><span class="m-title">Transpose</span>
+            <span class="m-title">Transpose</span>
             <span class="m-summary" data-summary>—</span>
             <button class="m-toggle" aria-label="Collapse" data-icon="ChevronDown"></button>
           </header>
           <div class="m-body"><div class="m-inner">
-            <div class="segmented mini" id="calcSeg">
+            <div class="segmented small" id="calcSeg">
               <span class="seg-thumb"></span>
-              <button data-calc="repitch">REPITCH</button>
-              <button data-calc="stretch">TIME STRETCH</button>
+              <button data-calc="repitch">RePitch</button>
+              <button data-calc="stretch">Time Stretch</button>
             </div>
             <div class="form">
-              <label class="field"><span>BPM</span><input id="calcBpm" type="number" inputmode="decimal" step="0.1" min="20" max="400" value="90" /></label>
-              <label class="field"><span>KEY</span>
+              <label class="field"><span>Original BPM</span><input id="calcBpm" type="number" inputmode="decimal" step="0.1" min="20" max="400" value="90" /></label>
+              <label class="field"><span>Original key</span>
                 <span class="select-pair">
                   <select id="calcRoot"></select>
                   <select id="calcMode"><option value="minor">min</option><option value="major">maj</option></select>
                 </span>
               </label>
-              <div class="field" data-for="repitch"><span>SEMITONES</span>
+              <div class="field" data-for="repitch"><span>Semitones</span>
                 <span class="stepper">
                   <button id="stDown" aria-label="Down" data-icon="Minus"></button>
-                  <output id="stValue" class="mono">0</output>
+                  <output id="stValue">0</output>
                   <button id="stUp" aria-label="Up" data-icon="Plus"></button>
                 </span>
               </div>
-              <label class="field" data-for="stretch"><span>TARGET BPM</span><input id="calcTarget" type="number" inputmode="decimal" step="0.1" min="20" max="400" value="90" /></label>
-              <label class="field wide"><span>TARGET KEY <em>optional</em></span>
+              <label class="field" data-for="stretch"><span>Target BPM</span><input id="calcTarget" type="number" inputmode="decimal" step="0.1" min="20" max="400" value="90" /></label>
+              <label class="field"><span>Target key <em>optional</em></span>
                 <span class="select-pair">
                   <select id="targetRoot"><option value="">—</option></select>
                   <select id="targetMode"><option value="minor">min</option><option value="major">maj</option></select>
                 </span>
               </label>
             </div>
-            <div class="results" id="calcResults"></div>
+            <dl class="stats results" id="calcResults"></dl>
             <p class="hint" id="calcHint"></p>
-            <button class="text-btn" id="useAnalysis"><span data-icon="ScanLine"></span>Use last analysis</button>
+            <button class="tinted-btn" id="useAnalysis"><span data-icon="ScanLine"></span>Use last analysis</button>
           </div></div>
         </section>
 
         <!-- TAP -->
         <section class="module" data-module="tap" data-modes="sample instrument drums">
           <header class="m-head">
-            <span class="m-index">07</span><span class="m-title">Tap BPM</span>
+            <span class="m-title">Tap BPM</span>
             <span class="m-summary" data-summary>—</span>
             <button class="m-toggle" aria-label="Collapse" data-icon="ChevronDown"></button>
           </header>
           <div class="m-body"><div class="m-inner">
             <div class="tap-row">
-              <button class="tap-pad" id="tapPad" aria-label="Tap tempo"><span class="tap-rip"></span><span class="tap-label">TAP</span></button>
+              <button class="tap-pad" id="tapPad" aria-label="Tap tempo"><span class="tap-rip"></span><span class="tap-label">Tap</span></button>
               <div class="tap-read">
                 <div class="bpm-mid"><span class="odo" id="tapOdo"></span><span class="unit">BPM</span></div>
-                <div class="tap-meta mono" id="tapMeta">0 taps</div>
-                <button class="text-btn" id="tapUse" disabled><span data-icon="ArrowRight"></span>To transpose</button>
+                <div class="tap-meta" id="tapMeta">Tap at least twice</div>
+                <button class="tinted-btn" id="tapUse" disabled><span data-icon="ArrowRight"></span>To Transpose</button>
               </div>
             </div>
           </div></div>
         </section>
 
         <footer class="foot">
-          <p>Audio never leaves this device. Nothing is recorded.</p>
+          <span data-icon="Lock"></span>
+          <p>Audio is analyzed on this device. Nothing is recorded or uploaded.</p>
         </footer>
       </main>
     </div>
 
+    <!-- Floating control island -->
     <div class="dock" id="dock">
-      <div class="dock-glass"></div>
-      <button class="dock-btn" id="sessionsBtn" aria-label="Saved sessions" data-icon="Library"></button>
-      <div class="listen-wrap">
-        <div class="listen-hint" id="listenHint"><span>TAP</span><i></i><span>HOLD</span></div>
+      <div class="dock-fade"></div>
+      <div class="island-status" id="listenHint"><span class="hint-idle">Tap to listen · Hold for momentary</span><span class="hint-live"><i class="live-dot"></i><span class="listen-time" id="listenTime">00:00</span></span></div>
+      <div class="island">
+        <button class="island-btn" id="sessionsBtn" aria-label="Saved sessions" data-icon="Library"></button>
         <button class="listen" id="listen" data-state="idle" aria-label="Listen" aria-pressed="false">
           <canvas class="listen-wave" id="listenWave" aria-hidden="true"></canvas>
           <svg class="listen-arc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /></svg>
           <span class="listen-ring" aria-hidden="true"></span>
           <span class="listen-core" aria-hidden="true"></span>
         </button>
-        <div class="listen-time mono" id="listenTime">00:00</div>
+        <button class="island-btn" id="saveBtn" aria-label="Save analysis" data-icon="BookmarkPlus" disabled></button>
       </div>
-      <button class="dock-btn" id="saveBtn" aria-label="Save analysis" data-icon="BookmarkPlus" disabled></button>
     </div>
 
     <div class="sheet-scrim" id="scrim" hidden></div>
@@ -268,7 +275,7 @@
       <div class="sheet-handle" id="sheetHandle"><i></i></div>
       <header class="sheet-head">
         <h2>Sessions</h2>
-        <button class="icon-btn small" id="sheetClose" aria-label="Close" data-icon="X"></button>
+        <button class="round-btn small" id="sheetClose" aria-label="Close" data-icon="X"></button>
       </header>
       <form class="save-form" id="saveForm" hidden>
         <div class="save-preview" id="savePreview"></div>

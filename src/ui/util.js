@@ -13,10 +13,11 @@ import {
   Minus,
   Plus,
   MicOff,
+  Lock,
 } from 'lucide';
 import { gsap, d } from './motion.js';
 
-const ICONS = { ChevronDown, RotateCcw, Library, BookmarkPlus, Eraser, Trash2, X, ScanLine, ArrowRight, Minus, Plus, MicOff };
+const ICONS = { ChevronDown, RotateCcw, Library, BookmarkPlus, Eraser, Trash2, X, ScanLine, ArrowRight, Minus, Plus, MicOff, Lock };
 
 export function icon(name, attrs = {}) {
   const svg = createElement(ICONS[name], { class: 'lucide', 'aria-hidden': 'true', ...attrs });

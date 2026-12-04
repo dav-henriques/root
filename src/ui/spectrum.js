@@ -101,7 +101,7 @@ export class SpectrumView {
       const x = (Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN)) * w;
       ctx.fillStyle = f === 100 || f === 1000 || f === 10000 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.035)';
       ctx.fillRect(Math.round(x), top, 1 * dpr, ph);
-      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.fillStyle = 'rgba(235,235,245,0.38)';
       ctx.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x, h - 5 * dpr);
     }
     for (const g of [0.25, 0.5, 0.75]) {
@@ -122,8 +122,8 @@ export class SpectrumView {
     path.lineTo(w, top + ph);
     path.closePath();
     const grad = ctx.createLinearGradient(0, top, 0, top + ph);
-    grad.addColorStop(0, 'rgba(240, 236, 226, 0.34)');
-    grad.addColorStop(1, 'rgba(240, 236, 226, 0.0)');
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
     ctx.fillStyle = grad;
     ctx.fill(path);
     const line = new Path2D();
@@ -133,11 +133,11 @@ export class SpectrumView {
       const [x1, y1] = pts[i];
       line.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
     }
-    ctx.strokeStyle = 'rgba(244, 241, 232, 0.9)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
     ctx.lineWidth = 1.4 * dpr;
     ctx.stroke(line);
     // Peak-hold ticks
-    ctx.fillStyle = 'rgba(255, 70, 76, 0.85)';
+    ctx.fillStyle = 'rgba(255, 45, 58, 0.9)';
     for (let i = 0; i < BANDS; i += 2) {
       if (this.peaks[i] < 0.04) continue;
       const x = (i / (BANDS - 1)) * w;

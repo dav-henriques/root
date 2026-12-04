@@ -104,13 +104,11 @@ export class ListenButton {
       gsap.to(core, { scale: 0.74, duration: 0.7, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 0.4 });
       gsap.fromTo(this.arc, { strokeDashoffset: 289 }, { strokeDashoffset: 200, duration: 0.9, ease: 'power2.inOut', yoyo: true, repeat: -1 });
       gsap.to(this.arc, { rotation: 360, svgOrigin: '50 50', duration: 1.2, ease: 'none', repeat: -1 });
-      gsap.to(this.hint, { opacity: 0, y: 4, duration: d(0.25) });
     } else if (state === 'listening') {
       // Morph: circle → rounded square "stop" glyph, with an overshooting spring.
       gsap.to(core, { scale: 0.5, borderRadius: '22%', rotation: 0, duration: d(0.75), ease: 'elastic.out(1, 0.55)' });
       gsap.to(this.arc, { strokeDashoffset: 289, duration: d(0.3), ease: 'power2.out' });
-      gsap.to(this.time, { opacity: 1, y: 0, duration: d(0.4), ease: 'expo.out' });
-      gsap.to(this.hint, { opacity: 0, duration: d(0.2) });
+      this.morphStatus(true);
       this.t0 = performance.now();
     } else if (state === 'analyzing') {
       // Square collapses to a dot while the session is consolidated.
@@ -120,11 +118,22 @@ export class ListenButton {
       // Back home: elastic re-inflation, arc fades, hint returns.
       gsap.to(core, { scale: 1, borderRadius: '50%', rotation: 0, duration: d(prev === 'analyzing' ? 0.9 : 0.6), ease: 'elastic.out(1.05, 0.42)' });
       gsap.to(this.arc, { strokeDashoffset: -289, duration: d(0.6), ease: 'expo.out', onComplete: () => gsap.set(this.arc, { strokeDashoffset: 289, rotation: 0, svgOrigin: '50 50' }) });
-      gsap.to(this.time, { opacity: 0, duration: d(0.4) });
-      gsap.to(this.hint, { opacity: 1, y: 0, duration: d(0.5), delay: 0.2, ease: 'expo.out' });
+      this.morphStatus(false);
       if (state === 'error') gsap.fromTo(this.el, { x: -7 }, { x: 0, duration: d(0.6), ease: 'elastic.out(1.2, 0.25)' });
     }
     this.updateHoldVisual();
+  }
+
+  /** The status capsule above the island morphs between hint and live timer. */
+  morphStatus(live) {
+    const el = this.hint;
+    if (el.classList.contains('live') === live) return;
+    if (live) this.time.textContent = '00:00';
+    const w0 = el.offsetWidth;
+    el.classList.toggle('live', live);
+    const w1 = el.offsetWidth;
+    gsap.fromTo(el, { width: w0 }, { width: w1, duration: d(0.6), ease: 'elastic.out(1, 0.7)', clearProps: 'width' });
+    gsap.fromTo(el.children, { opacity: 0, filter: 'blur(6px)', scale: 0.9 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: d(0.45), ease: 'expo.out', clearProps: 'filter' });
   }
 
   /** Called every animation frame. */
@@ -164,7 +173,7 @@ export class ListenButton {
 
     const cx = w / 2;
     const cy = h / 2;
-    const R = 46 * dpr;
+    const R = 42 * dpr;
     const amp = 20 * dpr;
     // Neighbour-averaged radii → smooth closed blob.
     const radii = new Float32Array(N);
@@ -192,14 +201,14 @@ export class ListenButton {
         }
       }
       ctx.closePath();
-      ctx.strokeStyle = `rgba(255, 64, 70, ${alpha})`;
+      ctx.strokeStyle = `rgba(255, 45, 58, ${alpha})`;
       ctx.lineWidth = width * dpr;
       ctx.stroke();
     };
     // Soft glow disc scaled by level
     const g = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R + amp * 1.3);
-    g.addColorStop(0, `rgba(232, 33, 43, ${0.16 * this.level})`);
-    g.addColorStop(1, 'rgba(232, 33, 43, 0)');
+    g.addColorStop(0, `rgba(255, 45, 58, ${0.2 * this.level})`);
+    g.addColorStop(1, 'rgba(255, 45, 58, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(cx, cy, R + amp * 1.3, 0, Math.PI * 2);

@@ -1,6 +1,7 @@
+import '@fontsource-variable/inter';
 import './styles/main.css';
 import { AudioEngine } from './audio/engine.js';
-import { gsap, d, reduced } from './ui/motion.js';
+import { gsap, d, reduced, pressable } from './ui/motion.js';
 import { $, $$, hydrateIcons, loadPrefs, savePrefs, toast, haptic } from './ui/util.js';
 import { ModuleManager } from './ui/modules.js';
 import { ListenButton } from './ui/listenButton.js';
@@ -59,26 +60,27 @@ engine.on('state', ({ state, reason, message, settings }) => {
   listen.setState(state);
   listening = state === 'listening';
   $('#brandLed').classList.toggle('on', listening);
+  $('#navDot').classList.toggle('on', listening);
   if (state === 'listening') {
     hideBanner();
     listen.setAnalyser(engine.analyser);
     spectrum.setAnalyser(engine.analyser, engine.ctx.sampleRate);
-    const agc = settings?.autoGainControl === false ? 'RAW' : settings?.autoGainControl === true ? 'AGC ON' : 'AGC ?';
+    const agc = settings?.autoGainControl === false ? 'Raw' : settings?.autoGainControl === true ? 'AGC on' : 'AGC ?';
     signal.setInfo(`${(engine.ctx.sampleRate / 1000).toFixed(1)} kHz · ${agc}`);
   }
-  if (state === 'analyzing') signal.setInfo('CONSOLIDATING');
+  if (state === 'analyzing') signal.setInfo('Consolidating…');
   if (state === 'idle') {
     listen.reset();
     listen.setAnalyser(null);
     spectrum.setAnalyser(null);
     signal.update(null, false);
-    signal.setInfo('MIC OFF');
+    signal.setInfo('Mic off');
     const msg = { background: 'Session ended — app left the foreground', interrupted: 'Session ended — audio was interrupted', ended: 'Session ended — microphone stopped' }[reason];
     if (msg) toast(msg);
   }
   if (state === 'error') {
     listen.reset();
-    signal.setInfo('MIC OFF');
+    signal.setInfo('Mic off');
     showBanner(message);
     haptic('heavy');
   }
@@ -189,7 +191,7 @@ function setProfile(p, announce) {
   persist();
   profileBtn.classList.toggle('general', p === 'general');
   const text = profileBtn.querySelector('.chip-text');
-  const label = p === 'mpc' ? 'MPC SPEAKER' : 'GENERAL';
+  const label = p === 'mpc' ? 'MPC Speaker' : 'General';
   if (announce) {
     gsap.to(text, {
       opacity: 0, y: -6, duration: d(0.12), ease: 'power2.in',
@@ -306,23 +308,36 @@ function intro() {
   if (reduced) return;
   const visibleModules = $$('.module').filter((m) => !m.hidden);
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  tl.from('.wordmark span', { yPercent: 115, duration: 0.9, stagger: 0.07 }, 0.05)
-    .fromTo('#brandLed', { scale: 0 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1.4, 0.4)' }, 0.25)
-    .add(() => $('#brandLed').classList.add('on'), 0.3)
-    .add(() => $('#brandLed').classList.remove('on'), 0.55)
-    .from('.top-actions > *', { opacity: 0, x: 14, duration: 0.7, stagger: 0.06 }, 0.2)
+  tl.from('.wm span', { yPercent: 115, duration: 0.95, stagger: 0.07 }, 0.05)
+    .fromTo('#brandLed', { scale: 0 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1.4, 0.4)' }, 0.35)
+    .add(() => $('#brandLed').classList.add('on'), 0.4)
+    .add(() => $('#brandLed').classList.remove('on'), 0.7)
+    .fromTo('.top-actions > *', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.8, stagger: 0.07, ease: 'elastic.out(1, 0.6)', clearProps: 'transform,opacity' }, 0.2)
     .from('.signal', { opacity: 0, y: 8, filter: 'blur(6px)', duration: 0.7, clearProps: 'filter' }, 0.3)
-    .from('#signalMeter i', { scaleY: 0, duration: 0.5, stagger: { each: 0.018, from: 'start' }, ease: 'back.out(3)' }, 0.35)
-    .from('#modeSeg', { opacity: 0, y: 12, scale: 0.98, filter: 'blur(8px)', duration: 0.8, clearProps: 'filter' }, 0.38)
-    .from(visibleModules, { opacity: 0, y: 34, rotationX: -10, transformPerspective: 700, transformOrigin: '50% 0%', filter: 'blur(10px)', duration: 1, stagger: 0.07, clearProps: 'filter,transform' }, 0.48)
-    .from('.dock-glass', { opacity: 0, duration: 0.8 }, 0.5)
-    .from('.listen', { y: 70, opacity: 0, duration: 1, ease: 'elastic.out(1, 0.65)' }, 0.55)
+    .from('#modeSeg', { opacity: 0, y: 12, scale: 0.97, filter: 'blur(8px)', duration: 0.8, clearProps: 'filter' }, 0.36)
+    .from(visibleModules, { opacity: 0, y: 40, scale: 0.96, filter: 'blur(10px)', duration: 1, stagger: 0.07, clearProps: 'filter,transform' }, 0.45)
+    .from('.island', { y: 120, scale: 0.8, duration: 1.1, ease: 'elastic.out(1, 0.7)' }, 0.5)
     .from('.listen-core', { scale: 0, duration: 1.1, ease: 'elastic.out(1.1, 0.45)' }, 0.75)
-    .from('.listen-ring', { rotation: -120, duration: 1.2 }, 0.6)
-    .from('.dock-btn', { scale: 0.4, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'elastic.out(1, 0.6)' }, 0.85)
-    .from('#listenHint', { opacity: 0, y: 6, duration: 0.6 }, 1.1);
+    .from('.listen-ring', { scale: 0.4, opacity: 0, duration: 0.9, ease: 'back.out(2)' }, 0.68)
+    .fromTo('.island-btn', { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.08, ease: 'elastic.out(1, 0.6)', clearProps: 'transform,opacity,visibility' }, 0.8)
+    .from('#listenHint', { opacity: 0, y: 10, scale: 0.9, duration: 0.7 }, 1.0);
+}
+
+// iOS large title → compact nav bar when the hero scrolls away.
+{
+  const nav = $('#nav');
+  let shown = false;
+  const io = new IntersectionObserver(([e]) => {
+    const show = !e.isIntersecting;
+    if (show === shown) return;
+    shown = show;
+    gsap.to(nav, { opacity: show ? 1 : 0, duration: d(0.25), ease: 'power2.out' });
+    gsap.fromTo('.nav-title', { y: show ? 8 : 0 }, { y: show ? 0 : 8, duration: d(0.35), ease: 'expo.out' });
+  }, { rootMargin: '-40px 0px 0px 0px', threshold: 0 });
+  io.observe($('.hero-row'));
 }
 intro();
+$$('.island-btn').forEach((b) => pressable(b, 0.86));
 kick(3000);
 
 // ── PWA ───────────────────────────────────────────────────────────────────
@@ -331,4 +346,4 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 // Expose for debugging in development only.
-if (import.meta.env.DEV) window.__root = { engine, PITCH_CLASSES };
+if (import.meta.env.DEV) window.__root = { engine, PITCH_CLASSES, gsap };
