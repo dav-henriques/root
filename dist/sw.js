@@ -1,12 +1,12 @@
 // ROOT service worker — generated at build time. Cache-first for the app shell and all assets.
-const VERSION = '44197718eb79';
+const VERSION = 'a31b48001dcc';
 const CACHE = `root-${VERSION}`;
 const PRECACHE = [
   "./",
   "./assets/analysis.worker-BV7Jxw3i.js",
   "./assets/capture.worklet-BpYXYoNA.js",
-  "./assets/index-DkK54FJu.css",
-  "./assets/index-kdHaEzmk.js",
+  "./assets/index-DkbufOep.js",
+  "./assets/index-F8Oj1Jw2.css",
   "./assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
   "./assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
   "./assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",

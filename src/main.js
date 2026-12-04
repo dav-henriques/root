@@ -10,6 +10,7 @@ import { SignalView, KeyView, ChordView, TunerView, TempoView } from './ui/views
 import { SpectrumView } from './ui/spectrum.js';
 import { CalcView, TapView, moveThumb } from './ui/calc.js';
 import { SessionsSheet } from './ui/sessions.js';
+import { LiveIsland } from './ui/island.js';
 import { PITCH_CLASSES } from './dsp/notes.js';
 import { scaleNotes } from './theory/music.js';
 
@@ -92,6 +93,7 @@ engine.on('state', ({ state, reason, message, settings }) => {
     showBanner(message);
     haptic('heavy');
   }
+  updateIsland();
   kick();
 });
 
@@ -117,17 +119,46 @@ function applySnapshot(snap, live) {
     tuner: snap.tuner,
   };
   refreshSummaries();
+  updateIsland(live, snap);
   kick();
+}
+
+// ── Live Island ───────────────────────────────────────────────────────────
+const island = new LiveIsland({ el: $('#liveIsland'), title: $('.nav-title') });
+let lastSnap = null;
+const fmtBpm = (b) => (b ? b.toFixed(1).replace(/\.0$/, '') : null);
+function updateIsland(live = listening, snap = lastSnap) {
+  if (snap) lastSnap = snap;
+  const mode = prefs.mode;
+  let values;
+  if (mode === 'instrument') {
+    const t = lastSnap?.tuner;
+    const ok = t && t.status === 'ok';
+    const c = ok ? Math.round(t.cents) : null;
+    values = [ok ? `${t.note}${t.octave}` : null, ok ? `${c > 0 ? '+' : c < 0 ? '−' : '±'}${Math.abs(c)}¢` : null, ok ? t.freq.toFixed(1) : null];
+  } else if (mode === 'drums') {
+    const t = lastSnap?.tempo;
+    values = [fmtBpm(tempoView.displayBpm), t?.regularity != null ? `${Math.round(t.regularity * 100)}%` : null, lastSnap?.onsets ? String(lastSnap.onsets.length) : null];
+  } else {
+    const k = keyView.current;
+    const tl = results?.timeline || [];
+    const chord = live && lastSnap?.chord?.status === 'ok' ? lastSnap.chord.label : tl.length ? tl[tl.length - 1].label : null;
+    values = [k ? `${k.tonic} ${k.mode === 'minor' ? 'Min' : 'Maj'}` : null, fmtBpm(tempoView.displayBpm), chord];
+  }
+  const hasData = values.some(Boolean);
+  island.update({ mode, values, live, active: live || hasData, time: $('#listenTime').textContent });
 }
 
 function clearResultsView() {
   results = null;
+  lastSnap = null;
   keyView.clear();
   chordView.clear();
   tunerView.clear();
   tempoView.clear();
   updateSaveButton();
   refreshSummaries(true);
+  updateIsland(false, null);
 }
 
 function currentRecord() {
@@ -186,6 +217,7 @@ function setMode(mode, animate = true) {
   if (animate && window.scrollY > segTop) window.scrollTo({ top: Math.max(0, segTop), behavior: reduced ? 'auto' : 'smooth' });
   modules.setMode(mode, animate);
   engine.setMode(mode);
+  if (typeof island !== 'undefined') updateIsland();
   kick(1500);
 }
 $$('button', modeSeg).forEach((b) =>
@@ -377,6 +409,7 @@ function intro() {
     const show = !e.isIntersecting;
     if (show === shown) return;
     shown = show;
+    island.setNavShown(show);
     gsap.to(nav, { autoAlpha: show ? 1 : 0, duration: d(0.25), ease: 'power2.out' });
     gsap.fromTo('.nav-title', { y: show ? 8 : 0 }, { y: show ? 0 : 8, duration: d(0.35), ease: 'expo.out' });
   }, { rootMargin: '-40px 0px 0px 0px', threshold: 0 });
