@@ -5,6 +5,30 @@ import { Flip } from 'gsap/Flip';
 gsap.registerPlugin(Flip);
 export { gsap, Flip };
 
+export const lowPower = typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+if (lowPower) {
+  const strip = (v) => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      if ('filter' in v) delete v.filter;
+      if (v.startAt) strip(v.startAt);
+    }
+    return v;
+  };
+  for (const obj of [gsap, gsap.core.Timeline.prototype]) {
+    const { to, from, fromTo } = obj;
+    obj.to = function (t, v, ...r) {
+      return to.call(this, t, strip(v), ...r);
+    };
+    obj.from = function (t, v, ...r) {
+      return from.call(this, t, strip(v), ...r);
+    };
+    obj.fromTo = function (t, a, b, ...r) {
+      return fromTo.call(this, t, strip(a), strip(b), ...r);
+    };
+  }
+  gsap.ticker.lagSmoothing(250, 33);
+}
+
 const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 export let reduced = mq.matches;
 mq.addEventListener?.('change', (e) => {

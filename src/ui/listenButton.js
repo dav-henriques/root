@@ -129,11 +129,7 @@ export class ListenButton {
     const el = this.hint;
     if (el.classList.contains('live') === live) return;
     if (live) this.time.textContent = '00:00';
-    const w0 = el.offsetWidth;
-    el.classList.toggle('live', live);
-    const w1 = el.offsetWidth;
-    gsap.fromTo(el, { width: w0 }, { width: w1, duration: d(0.6), ease: 'elastic.out(1, 0.7)', clearProps: 'width' });
-    gsap.fromTo(el.children, { opacity: 0, filter: 'blur(6px)', scale: 0.9 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: d(0.45), ease: 'expo.out', clearProps: 'filter' });
+    el.classList.toggle('live', live); // CSS transition (compositor-only: opacity + transform)
   }
 
   /** Called every animation frame. */

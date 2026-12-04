@@ -329,10 +329,10 @@ function frame(now) {
   lastT = now;
   const active = listening || engine.state === 'analyzing';
   listen.render(now, dt);
-  if (!modules.isCollapsed('key')) keyView.render(dt);
-  if (!modules.isCollapsed('tuner')) tunerView.render(dt);
-  if (!modules.isCollapsed('tempo')) tempoView.render(listening);
-  if (!modules.isCollapsed('spectrum')) spectrum.render(listening, dt);
+  if (modules.isLive('key')) keyView.render(dt);
+  if (modules.isLive('tuner')) tunerView.render(dt);
+  if (modules.isLive('tempo')) tempoView.render(listening);
+  if (modules.isLive('spectrum')) spectrum.render(listening, dt);
   if (listening) refreshSummaries();
   if (active || now < awakeUntil) raf = requestAnimationFrame(frame);
   else raf = 0;
@@ -366,8 +366,7 @@ function intro() {
     .from('.island', { y: 120, scale: 0.8, duration: 1.1, ease: 'elastic.out(1, 0.7)' }, 0.5)
     .from('.listen-core', { scale: 0, duration: 1.1, ease: 'elastic.out(1.1, 0.45)' }, 0.75)
     .from('.listen-ring', { scale: 0.4, opacity: 0, duration: 0.9, ease: 'back.out(2)' }, 0.68)
-    .fromTo('.island-btn', { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.08, ease: 'elastic.out(1, 0.6)', clearProps: 'transform,opacity,visibility' }, 0.8)
-    .from('#listenHint', { opacity: 0, y: 10, scale: 0.9, duration: 0.7 }, 1.0);
+    .fromTo('.island-btn', { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.08, ease: 'elastic.out(1, 0.6)', clearProps: 'transform,opacity,visibility' }, 0.8);
 }
 
 // iOS large title → compact nav bar when the hero scrolls away.

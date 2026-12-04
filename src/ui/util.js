@@ -97,9 +97,28 @@ export function toast(text) {
 }
 
 // ── Canvas helper ───────────────────────────────────────────────────────
+// Element sizes are cached and refreshed by a ResizeObserver, so render loops never force a
+// synchronous layout (getBoundingClientRect / clientWidth every frame causes jank on iOS).
+const sizes = new WeakMap();
+const ro = typeof ResizeObserver !== 'undefined'
+  ? new ResizeObserver((entries) => {
+      for (const e of entries) sizes.set(e.target, { width: e.contentRect.width, height: e.contentRect.height });
+    })
+  : null;
+export function sizeOf(el) {
+  let s = sizes.get(el);
+  if (!s) {
+    const r = el.getBoundingClientRect();
+    s = { width: r.width, height: r.height };
+    sizes.set(el, s);
+    ro?.observe(el);
+  }
+  return s;
+}
+
 export function fitCanvas(canvas) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = sizeOf(canvas);
   const w = Math.max(1, Math.round(r.width * dpr));
   const h = Math.max(1, Math.round(r.height * dpr));
   if (canvas.width !== w || canvas.height !== h) {

@@ -1,7 +1,7 @@
 // Result views: signal strip, key + pitch classes, chord + timeline, tuner, tempo.
 // Views receive snapshots (~20 Hz) and animate toward them on the shared animation frame.
 import { gsap, d, morphText, Odometer, Spring, reduced } from './motion.js';
-import { $, icon, fitCanvas, fmt } from './util.js';
+import { $, icon, fitCanvas, fmt, sizeOf } from './util.js';
 import { PITCH_CLASSES } from '../dsp/notes.js';
 import { scaleNotes } from '../theory/music.js';
 
@@ -50,7 +50,7 @@ export class SignalView {
     const pk = Math.max(0, Math.min(1, (sig.peakDb + 66) / 66));
     this.fill.style.clipPath = `inset(0 ${((1 - lvl) * 100).toFixed(1)}% 0 0 round 4px)`;
     this.peak.style.opacity = '1';
-    this.peak.style.transform = `translateX(${(pk * this.meter.clientWidth - 2).toFixed(1)}px)`;
+    this.peak.style.transform = `translateX(${(pk * sizeOf(this.meter).width - 2).toFixed(1)}px)`;
     this.db.textContent = sig.rmsDb < -90 ? '−∞ dB' : `${sig.rmsDb < 0 ? '−' : ''}${Math.abs(sig.rmsDb).toFixed(0)} dB`;
     const map = { silent: ['Quiet', 'warn'], low: ['Low', 'warn'], good: ['Good', 'good'], hot: ['Hot', 'warn'], clip: ['Clipping', 'bad'], noisy: ['Noisy', 'warn'] };
     const [t, c] = map[sig.quality] || ['—', ''];
@@ -178,7 +178,9 @@ export class KeyView {
 
   render(dt) {
     for (const b of this.bars) {
+      if (b.spring.settled && b.drawn === b.spring.x) continue;
       const v = b.spring.step(dt);
+      b.drawn = v;
       b.fill.style.transform = `scaleY(${Math.max(0, Math.min(1.04, v)).toFixed(4)})`;
     }
   }
@@ -425,8 +427,10 @@ export class TunerView {
   }
 
   render(dt) {
+    if (this.spring.settled && this._lastX === this.spring.x) return;
     const x = this.spring.step(dt);
-    const w = this.scaleEl.clientWidth - 32;
+    this._lastX = x;
+    const w = sizeOf(this.scaleEl).width - 36;
     this.needle.style.transform = `translateX(${((x / 100) * w).toFixed(2)}px)`;
   }
 

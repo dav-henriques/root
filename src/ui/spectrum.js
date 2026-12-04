@@ -94,20 +94,30 @@ export class SpectrumView {
     const padB = 18 * dpr;
     const top = 10 * dpr;
     const ph = h - padB - top;
-    // Grid
-    ctx.font = `${9 * dpr}px ui-monospace, SF Mono, Menlo, monospace`;
-    ctx.textAlign = 'center';
-    for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
-      const x = (Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN)) * w;
-      ctx.fillStyle = f === 100 || f === 1000 || f === 10000 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.035)';
-      ctx.fillRect(Math.round(x), top, 1 * dpr, ph);
-      ctx.fillStyle = 'rgba(235,235,245,0.38)';
-      ctx.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x, h - 5 * dpr);
+    // Static grid + labels are rasterised once per canvas size and blitted.
+    if (!this.grid || this.grid.width !== w || this.grid.height !== h) {
+      this.grid = document.createElement('canvas');
+      this.grid.width = w;
+      this.grid.height = h;
+      const g = this.grid.getContext('2d');
+      g.font = `${9 * dpr}px ui-monospace, SF Mono, Menlo, monospace`;
+      g.textAlign = 'center';
+      for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
+        const x = (Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN)) * w;
+        g.fillStyle = f === 100 || f === 1000 || f === 10000 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.035)';
+        g.fillRect(Math.round(x), top, 1 * dpr, ph);
+        g.fillStyle = 'rgba(235,235,245,0.38)';
+        g.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x, h - 5 * dpr);
+      }
+      for (const gy of [0.25, 0.5, 0.75]) {
+        g.fillStyle = 'rgba(255,255,255,0.03)';
+        g.fillRect(0, top + ph * gy, w, 1 * dpr);
+      }
+      this.fillGrad = ctx.createLinearGradient(0, top, 0, top + ph);
+      this.fillGrad.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
+      this.fillGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
     }
-    for (const g of [0.25, 0.5, 0.75]) {
-      ctx.fillStyle = 'rgba(255,255,255,0.03)';
-      ctx.fillRect(0, top + ph * g, w, 1 * dpr);
-    }
+    ctx.drawImage(this.grid, 0, 0);
     // Curve
     const pts = [];
     for (let i = 0; i < BANDS; i++) pts.push([(i / (BANDS - 1)) * w, top + ph * (1 - this.vals[i])]);
@@ -121,10 +131,7 @@ export class SpectrumView {
     }
     path.lineTo(w, top + ph);
     path.closePath();
-    const grad = ctx.createLinearGradient(0, top, 0, top + ph);
-    grad.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
-    grad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
-    ctx.fillStyle = grad;
+    ctx.fillStyle = this.fillGrad;
     ctx.fill(path);
     const line = new Path2D();
     line.moveTo(pts[0][0], pts[0][1]);

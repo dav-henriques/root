@@ -7,6 +7,12 @@ export class ModuleManager {
     this.prefs = prefs;
     this.onChange = onChange;
     this.modules = new Map();
+    this.onScreen = new Set();
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver((entries) => {
+          for (const e of entries) e.isIntersecting ? this.onScreen.add(e.target.dataset.module) : this.onScreen.delete(e.target.dataset.module);
+        })
+      : null;
     for (const el of $$('.module')) {
       const id = el.dataset.module;
       const m = {
@@ -19,6 +25,8 @@ export class ModuleManager {
         modes: el.dataset.modes.split(' '),
       };
       this.modules.set(id, m);
+      if (io) io.observe(el);
+      else this.onScreen.add(id);
       const collapsed = !!prefs.collapsed[id];
       this.applyCollapsed(m, collapsed, false);
       m.head.addEventListener('click', (e) => {
@@ -27,6 +35,12 @@ export class ModuleManager {
         this.toggle(id);
       });
     }
+  }
+
+  /** Worth rendering this frame: visible in the current mode, expanded and in the viewport. */
+  isLive(id) {
+    const m = this.modules.get(id);
+    return !m.el.hidden && !m.el.classList.contains('collapsed') && this.onScreen.has(id);
   }
 
   isCollapsed(id) {
