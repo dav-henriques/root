@@ -31,6 +31,7 @@ export class SignalView {
     this.meter = $('#signalMeter');
     this.fill = this.meter.querySelector('.sm-fill');
     this.peak = this.meter.querySelector('.sm-peak');
+    this.cover = this.meter.querySelector('.sm-cover');
     this.state = $('#signalState');
     this.title = $('#micTitle');
     this.info = $('#signalInfo');
@@ -39,7 +40,7 @@ export class SignalView {
   }
   update(sig, listening) {
     if (!listening || !sig) {
-      this.fill.style.clipPath = 'inset(0 100% 0 0 round 4px)';
+      this.cover.style.transform = 'scaleX(1)';
       this.peak.style.opacity = '0';
       this.setQuality(this.idleState, '');
       this.db.textContent = '−∞ dB';
@@ -48,7 +49,7 @@ export class SignalView {
     // −66 dBFS … 0 dBFS
     const lvl = Math.max(0, Math.min(1, (sig.rmsDb + 66) / 66));
     const pk = Math.max(0, Math.min(1, (sig.peakDb + 66) / 66));
-    this.fill.style.clipPath = `inset(0 ${((1 - lvl) * 100).toFixed(1)}% 0 0 round 4px)`;
+    this.cover.style.transform = `scaleX(${(1 - lvl).toFixed(3)})`;
     this.peak.style.opacity = '1';
     this.peak.style.transform = `translateX(${(pk * sizeOf(this.meter).width - 2).toFixed(1)}px)`;
     this.db.textContent = sig.rmsDb < -90 ? '−∞ dB' : `${sig.rmsDb < 0 ? '−' : ''}${Math.abs(sig.rmsDb).toFixed(0)} dB`;

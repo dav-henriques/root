@@ -377,7 +377,7 @@ function intro() {
     const show = !e.isIntersecting;
     if (show === shown) return;
     shown = show;
-    gsap.to(nav, { opacity: show ? 1 : 0, duration: d(0.25), ease: 'power2.out' });
+    gsap.to(nav, { autoAlpha: show ? 1 : 0, duration: d(0.25), ease: 'power2.out' });
     gsap.fromTo('.nav-title', { y: show ? 8 : 0 }, { y: show ? 0 : 8, duration: d(0.35), ease: 'expo.out' });
   }, { rootMargin: '-40px 0px 0px 0px', threshold: 0 });
   io.observe($('.hero-row'));
@@ -385,6 +385,27 @@ function intro() {
 intro();
 $$('.island-btn').forEach((b) => pressable(b, 0.86));
 kick(3000);
+
+// ── Optional FPS readout: open the app with ?fps to see it ────────────────
+if (new URLSearchParams(location.search).has('fps')) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:99;font:600 12px ui-monospace,monospace;color:#30d158;background:rgba(0,0,0,.75);padding:4px 7px;border-radius:7px;pointer-events:none';
+  document.body.appendChild(el);
+  let n = 0, t0 = performance.now(), worst = 0, last = t0;
+  const tick = (t) => {
+    n++;
+    worst = Math.max(worst, t - last);
+    last = t;
+    if (t - t0 >= 1000) {
+      el.textContent = `${Math.round((n * 1000) / (t - t0))} fps · worst ${Math.round(worst)} ms`;
+      n = 0;
+      worst = 0;
+      t0 = t;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 
 // ── PWA ───────────────────────────────────────────────────────────────────
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

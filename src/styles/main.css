@@ -79,12 +79,13 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
   position: fixed; left: 0; right: 0; top: 0; z-index: 30;
   height: calc(var(--safe-t) + 46px); padding-top: var(--safe-t);
   display: flex; align-items: center; justify-content: center;
-  pointer-events: none; opacity: 0;
+  pointer-events: none; opacity: 0; visibility: hidden;
 }
 .nav-glass {
   position: absolute; inset: 0;
-  background: rgba(22, 22, 24, 0.72);
-  -webkit-backdrop-filter: saturate(1.8) blur(24px); backdrop-filter: saturate(1.8) blur(24px);
+  /* Solid instead of backdrop-filter: a live blur behind a fixed bar is re-rendered on every
+     scroll frame on iOS. Over this black UI the result is visually the same. */
+  background: rgba(16, 16, 18, 0.96);
   border-bottom: 0.5px solid var(--sep);
 }
 .nav-title { position: relative; display: flex; align-items: baseline; gap: 3px; font-family: 'Unbounded Variable', var(--display); font-weight: 700; font-size: 17px; letter-spacing: -0.04em; }
@@ -176,14 +177,14 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
 .q-pill.warn { color: var(--orange); background: rgba(255,159,10,0.15); }
 .q-pill.bad { color: var(--red); background: var(--red-soft); }
 .mic-meter-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-.signal-meter { position: relative; flex: 1; height: 8px; border-radius: 4px; background: var(--fill-2); overflow: hidden; }
+.signal-meter { position: relative; flex: 1; height: 8px; border-radius: 4px; background: #2b2b2e; overflow: hidden; transform: translateZ(0); }
 .sm-fill {
   position: absolute; inset: 0; border-radius: 4px;
   /* Fixed colour zones: white up to −12 dB, orange to −3 dB, red above. Revealed with clip-path. */
   background: linear-gradient(90deg, #fff 0%, #fff 80%, var(--orange) 84%, var(--orange) 94%, var(--red) 96%);
-  clip-path: inset(0 100% 0 0 round 4px);
-  transition: clip-path 0.07s linear;
 }
+/* Level is shown by shrinking a cover from the right (transform only — no repaint per update). */
+.sm-cover { position: absolute; inset: 0; background: #2b2b2e; transform-origin: right; transform: scaleX(1); transition: transform 0.07s linear; will-change: transform; }
 .sm-peak { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; border-radius: 1px; background: #fff; opacity: 0; transition: transform 0.1s linear, opacity 0.3s; }
 .sm-scale { position: absolute; inset: 0; display: flex; justify-content: space-evenly; pointer-events: none; }
 .sm-scale i { width: 1px; background: rgba(0,0,0,0.45); }
@@ -221,7 +222,7 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; display: block; }
 .modules { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
 .module {
   position: relative; border-radius: 22px; background: var(--card); overflow: hidden;
-  transform: translateZ(0);
+  contain: layout paint;
 }
 .m-head {
   display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 12px 0 18px; cursor: pointer;
@@ -493,8 +494,7 @@ canvas.spectrum { height: 160px; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 1.3s ease-in-out infinite; }
 .island {
   pointer-events: auto; display: flex; align-items: center; gap: 30px; height: 88px; padding: 0 16px; border-radius: 999px;
-  background: rgba(36, 36, 38, 0.62);
-  -webkit-backdrop-filter: saturate(1.9) blur(28px); backdrop-filter: saturate(1.9) blur(28px);
+  background: rgba(30, 30, 32, 0.95);
   box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.18), inset 0 -0.5px 0 rgba(255,255,255,0.05), 0 18px 40px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(255,255,255,0.06);
 }
 .island-btn {
