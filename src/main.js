@@ -1,0 +1,334 @@
+import './styles/main.css';
+import { AudioEngine } from './audio/engine.js';
+import { gsap, d, reduced } from './ui/motion.js';
+import { $, $$, hydrateIcons, loadPrefs, savePrefs, toast, haptic } from './ui/util.js';
+import { ModuleManager } from './ui/modules.js';
+import { ListenButton } from './ui/listenButton.js';
+import { SignalView, KeyView, ChordView, TunerView, TempoView } from './ui/views.js';
+import { SpectrumView } from './ui/spectrum.js';
+import { CalcView, TapView, moveThumb } from './ui/calc.js';
+import { SessionsSheet } from './ui/sessions.js';
+import { PITCH_CLASSES } from './dsp/notes.js';
+import { scaleNotes } from './theory/music.js';
+
+hydrateIcons();
+const prefs = loadPrefs();
+const persist = () => savePrefs(prefs);
+
+const engine = new AudioEngine();
+const modules = new ModuleManager(prefs, persist);
+const signal = new SignalView();
+const keyView = new KeyView();
+const chordView = new ChordView({
+  onClear: () => {
+    haptic('light');
+    chordView.clearTimeline();
+    engine.worker.postMessage({ type: 'clearTimeline' });
+    if (results) results.timeline = [];
+  },
+});
+const tunerView = new TunerView();
+const tempoView = new TempoView({ onAlt: () => kick() });
+const spectrum = new SpectrumView();
+const calc = new CalcView(prefs, persist);
+const tap = new TapView({
+  onUse: (bpm) => {
+    calc.fill({ bpm });
+    revealModule('transpose');
+    toast(`${bpm.toFixed(1)} BPM sent to Transpose`);
+  },
+});
+
+let results = null; // last finished (or running) analysis
+let listening = false;
+
+// ── Listen button ─────────────────────────────────────────────────────────
+const listen = new ListenButton({
+  el: $('#listen'),
+  wave: $('#listenWave'),
+  hint: $('#listenHint'),
+  time: $('#listenTime'),
+  onStart: () => {
+    clearResultsView();
+    engine.start();
+  },
+  onStop: () => engine.stop('user'),
+});
+
+engine.on('state', ({ state, reason, message, settings }) => {
+  listen.setState(state);
+  listening = state === 'listening';
+  $('#brandLed').classList.toggle('on', listening);
+  if (state === 'listening') {
+    hideBanner();
+    listen.setAnalyser(engine.analyser);
+    spectrum.setAnalyser(engine.analyser, engine.ctx.sampleRate);
+    const agc = settings?.autoGainControl === false ? 'RAW' : settings?.autoGainControl === true ? 'AGC ON' : 'AGC ?';
+    signal.setInfo(`${(engine.ctx.sampleRate / 1000).toFixed(1)} kHz · ${agc}`);
+  }
+  if (state === 'analyzing') signal.setInfo('CONSOLIDATING');
+  if (state === 'idle') {
+    listen.reset();
+    listen.setAnalyser(null);
+    spectrum.setAnalyser(null);
+    signal.update(null, false);
+    signal.setInfo('MIC OFF');
+    const msg = { background: 'Session ended — app left the foreground', interrupted: 'Session ended — audio was interrupted', ended: 'Session ended — microphone stopped' }[reason];
+    if (msg) toast(msg);
+  }
+  if (state === 'error') {
+    listen.reset();
+    signal.setInfo('MIC OFF');
+    showBanner(message);
+    haptic('heavy');
+  }
+  kick();
+});
+
+engine.on('snapshot', (snap) => applySnapshot(snap, true));
+engine.on('final', ({ snapshot }) => {
+  if (snapshot) applySnapshot(snapshot, false);
+  updateSaveButton();
+});
+
+function applySnapshot(snap, live) {
+  signal.update(snap.signal, live);
+  if (snap.mode === 'sample') {
+    keyView.update(snap, live);
+    chordView.update(snap, live);
+  }
+  if (snap.mode === 'sample' || snap.mode === 'drums') tempoView.update(snap, live);
+  if (snap.mode === 'instrument') tunerView.update(snap, live);
+  results = {
+    mode: snap.mode,
+    key: keyView.current,
+    bpm: tempoView.displayBpm,
+    timeline: snap.timeline || [],
+    tuner: snap.tuner,
+  };
+  refreshSummaries();
+  kick();
+}
+
+function clearResultsView() {
+  results = null;
+  keyView.clear();
+  chordView.clear();
+  tunerView.clear();
+  tempoView.clear();
+  updateSaveButton();
+  refreshSummaries(true);
+}
+
+function currentRecord() {
+  if (!results) return null;
+  const k = results.key;
+  const rec = {
+    analysisMode: results.mode,
+    key: k ? `${k.tonic} ${k.mode === 'minor' ? 'Minor' : 'Major'}` : null,
+    tonic: k?.tonic || null,
+    keyMode: k?.mode || null,
+    scale: k ? scaleNotes(k.tonic, k.mode) : null,
+    bpm: tempoView.displayBpm || null,
+    progression: (results.timeline || []).map((c) => ({ label: c.label, dur: Math.round(c.dur * 10) / 10 })),
+  };
+  if (!rec.key && !rec.bpm && !rec.progression.length) return null;
+  return rec;
+}
+
+function updateSaveButton() {
+  const ok = !listening && !!currentRecord();
+  const btn = $('#saveBtn');
+  if (btn.disabled === !ok) return;
+  btn.disabled = !ok;
+  btn.classList.toggle('ready', ok);
+  if (ok) gsap.fromTo(btn, { scale: 0.7 }, { scale: 1, duration: d(0.8), ease: 'elastic.out(1.2, 0.4)' });
+}
+
+let lastSummary = 0;
+function refreshSummaries(force) {
+  const now = performance.now();
+  if (!force && now - lastSummary < 250) return;
+  lastSummary = now;
+  modules.setSummary('key', keyView.summary());
+  modules.setSummary('chords', chordView.summary(results?.timeline));
+  modules.setSummary('tuner', tunerView.summary());
+  modules.setSummary('tempo', tempoView.summary());
+  modules.setSummary('spectrum', spectrum.summary());
+  modules.setSummary('transpose', calc.summary());
+  modules.setSummary('tap', tap.summary());
+}
+
+// ── Mode & profile ────────────────────────────────────────────────────────
+const modeSeg = $('#modeSeg');
+function setMode(mode, animate = true) {
+  prefs.mode = mode;
+  persist();
+  const btns = $$('button', modeSeg);
+  const active = btns.find((b) => b.dataset.mode === mode);
+  btns.forEach((b) => {
+    b.classList.toggle('active', b === active);
+    b.setAttribute('aria-selected', String(b === active));
+  });
+  moveThumb(modeSeg, active, animate);
+  modules.setMode(mode, animate);
+  engine.setMode(mode);
+}
+$$('button', modeSeg).forEach((b) =>
+  b.addEventListener('click', () => {
+    if (b.classList.contains('active')) return;
+    haptic('light');
+    setMode(b.dataset.mode);
+    if (listening) toast(`${b.textContent} analysis`);
+  }),
+);
+
+const profileBtn = $('#profileBtn');
+function setProfile(p, announce) {
+  prefs.profile = p;
+  persist();
+  profileBtn.classList.toggle('general', p === 'general');
+  const text = profileBtn.querySelector('.chip-text');
+  const label = p === 'mpc' ? 'MPC SPEAKER' : 'GENERAL';
+  if (announce) {
+    gsap.to(text, {
+      opacity: 0, y: -6, duration: d(0.12), ease: 'power2.in',
+      onComplete: () => {
+        text.textContent = label;
+        gsap.fromTo(text, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: d(0.4), ease: 'back.out(2)' });
+      },
+    });
+    toast(p === 'mpc' ? 'MPC Speaker profile — tuned for the built-in speaker' : 'General profile — any source');
+  } else text.textContent = label;
+  engine.setProfile(p);
+}
+profileBtn.addEventListener('click', () => {
+  haptic('light');
+  setProfile(prefs.profile === 'mpc' ? 'general' : 'mpc', true);
+});
+
+// ── Misc controls ─────────────────────────────────────────────────────────
+$('#clearBtn').addEventListener('click', () => {
+  if (listening) return toast('Stop listening to clear results');
+  haptic('light');
+  const icon = $('#clearBtn svg');
+  gsap.fromTo(icon, { rotation: 0 }, { rotation: -360, duration: d(0.7), ease: 'expo.out' });
+  clearResultsView();
+  toast('Results cleared');
+});
+
+$('#useAnalysis').addEventListener('click', () => {
+  const k = keyView.current;
+  const bpm = tempoView.displayBpm;
+  if (!k && !bpm) return toast('No analysis yet — listen to a sample first');
+  calc.fill({ bpm, tonic: k?.tonic, mode: k?.mode });
+  haptic('light');
+  toast('Filled from last analysis');
+});
+
+const sheet = new SessionsSheet({ getCurrent: currentRecord });
+$('#sessionsBtn').addEventListener('click', () => {
+  haptic('light');
+  sheet.open();
+});
+$('#saveBtn').addEventListener('click', () => {
+  haptic('light');
+  sheet.open({ saving: true });
+});
+
+function revealModule(id) {
+  if (modules.isCollapsed(id)) modules.toggle(id);
+  const el = document.querySelector(`[data-module="${id}"]`);
+  setTimeout(() => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), 120);
+}
+
+// ── Banner ────────────────────────────────────────────────────────────────
+function showBanner(text) {
+  const b = $('#banner');
+  $('#bannerText').textContent = text;
+  if (!b.hidden) return;
+  b.hidden = false;
+  gsap.fromTo(b, { height: 0, opacity: 0, marginTop: 0 }, { height: 'auto', opacity: 1, marginTop: 12, duration: d(0.5), ease: 'expo.out' });
+}
+function hideBanner() {
+  const b = $('#banner');
+  if (b.hidden) return;
+  gsap.to(b, { height: 0, opacity: 0, marginTop: 0, duration: d(0.3), ease: 'power2.in', onComplete: () => (b.hidden = true) });
+}
+$('#bannerClose').addEventListener('click', hideBanner);
+
+// ── Lifecycle: never listen in the background ─────────────────────────────
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && (engine.state === 'listening' || engine.state === 'starting' || engine.state === 'requesting')) engine.stop('background');
+});
+window.addEventListener('pagehide', () => engine.stop('background'));
+
+// ── Render loop (sleeps when idle) ────────────────────────────────────────
+let raf = 0;
+let lastT = 0;
+let awakeUntil = 0;
+function kick(ms = 2500) {
+  awakeUntil = Math.max(awakeUntil, performance.now() + ms);
+  if (!raf) {
+    lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+}
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  const active = listening || engine.state === 'analyzing';
+  listen.render(now, dt);
+  if (!modules.isCollapsed('key')) keyView.render(dt);
+  if (!modules.isCollapsed('tuner')) tunerView.render(dt);
+  if (!modules.isCollapsed('tempo')) tempoView.render(listening);
+  if (!modules.isCollapsed('spectrum')) spectrum.render(listening, dt);
+  if (listening) refreshSummaries();
+  if (active || now < awakeUntil) raf = requestAnimationFrame(frame);
+  else raf = 0;
+}
+$('#modules').addEventListener('pointerdown', () => kick());
+window.addEventListener('resize', () => {
+  moveThumb(modeSeg, modeSeg.querySelector('button.active'), false);
+  moveThumb($('#calcSeg'), $('#calcSeg button.active'), false);
+  kick();
+});
+
+// ── Boot ──────────────────────────────────────────────────────────────────
+setProfile(prefs.profile, false);
+setMode(prefs.mode, false);
+refreshSummaries(true);
+updateSaveButton();
+engine.ready.catch(() => showBanner('The analysis engine failed to load. Reload the app.'));
+
+function intro() {
+  gsap.set('#app', { opacity: 1 });
+  if (reduced) return;
+  const visibleModules = $$('.module').filter((m) => !m.hidden);
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  tl.from('.wordmark span', { yPercent: 115, duration: 0.9, stagger: 0.07 }, 0.05)
+    .fromTo('#brandLed', { scale: 0 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1.4, 0.4)' }, 0.25)
+    .add(() => $('#brandLed').classList.add('on'), 0.3)
+    .add(() => $('#brandLed').classList.remove('on'), 0.55)
+    .from('.top-actions > *', { opacity: 0, x: 14, duration: 0.7, stagger: 0.06 }, 0.2)
+    .from('.signal', { opacity: 0, y: 8, filter: 'blur(6px)', duration: 0.7, clearProps: 'filter' }, 0.3)
+    .from('#signalMeter i', { scaleY: 0, duration: 0.5, stagger: { each: 0.018, from: 'start' }, ease: 'back.out(3)' }, 0.35)
+    .from('#modeSeg', { opacity: 0, y: 12, scale: 0.98, filter: 'blur(8px)', duration: 0.8, clearProps: 'filter' }, 0.38)
+    .from(visibleModules, { opacity: 0, y: 34, rotationX: -10, transformPerspective: 700, transformOrigin: '50% 0%', filter: 'blur(10px)', duration: 1, stagger: 0.07, clearProps: 'filter,transform' }, 0.48)
+    .from('.dock-glass', { opacity: 0, duration: 0.8 }, 0.5)
+    .from('.listen', { y: 70, opacity: 0, duration: 1, ease: 'elastic.out(1, 0.65)' }, 0.55)
+    .from('.listen-core', { scale: 0, duration: 1.1, ease: 'elastic.out(1.1, 0.45)' }, 0.75)
+    .from('.listen-ring', { rotation: -120, duration: 1.2 }, 0.6)
+    .from('.dock-btn', { scale: 0.4, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'elastic.out(1, 0.6)' }, 0.85)
+    .from('#listenHint', { opacity: 0, y: 6, duration: 0.6 }, 1.1);
+}
+intro();
+kick(3000);
+
+// ── PWA ───────────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+// Expose for debugging in development only.
+if (import.meta.env.DEV) window.__root = { engine, PITCH_CLASSES };
