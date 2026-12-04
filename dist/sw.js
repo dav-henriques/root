@@ -1,12 +1,12 @@
 // ROOT service worker — generated at build time. Cache-first for the app shell and all assets.
-const VERSION = '1f8524a0985a';
+const VERSION = 'd8e5f0fd6760';
 const CACHE = `root-${VERSION}`;
 const PRECACHE = [
   "./",
   "./assets/analysis.worker-BV7Jxw3i.js",
   "./assets/capture.worklet-BpYXYoNA.js",
-  "./assets/index-BgiWr1R3.js",
-  "./assets/index-DwAEgzCj.css",
+  "./assets/index-CCk2l07k.js",
+  "./assets/index-D0uLLLG1.css",
   "./assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
   "./assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
   "./assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
@@ -14,6 +14,12 @@ const PRECACHE = [
   "./assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
   "./assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
   "./assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
+  "./assets/manrope-cyrillic-ext-wght-normal-C8S-KRRz.woff2",
+  "./assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
+  "./assets/manrope-greek-wght-normal-DL7QRZyv.woff2",
+  "./assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2",
+  "./assets/manrope-latin-wght-normal-DHIcAJRg.woff2",
+  "./assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
